@@ -6,18 +6,17 @@ import { Layout } from './components/Layout';
 import { PageTransition } from './components/motion/MotionPrimitives';
 import { AuthProvider } from './context/AuthContext';
 import { LandingPage } from './pages/LandingPage';
+import { ExamDetailPage } from './pages/ExamDetailPage';
+import { PricingPage } from './pages/PricingPage';
+import { LoginPage, RegisterPage } from './pages/AuthPages';
+import { LegalPage } from './pages/LegalPages';
 
-// Route-level code splitting for fast initial bundle (<100KB gzipped)
-const ExamDetailPage = lazy(() => import('./pages/ExamDetailPage').then((m) => ({ default: m.ExamDetailPage })));
-const PricingPage = lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
-const LoginPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.LoginPage })));
-const RegisterPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.RegisterPage })));
+// Keep heavy simulator, dashboard, scorecard & admin modules route-split
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const DemoPage = lazy(() => import('./pages/DemoPage').then((m) => ({ default: m.DemoPage })));
 const ExamRunnerPage = lazy(() => import('./pages/ExamRunnerPage').then((m) => ({ default: m.ExamRunnerPage })));
 const ScoreReportPage = lazy(() => import('./pages/ScoreReportPage').then((m) => ({ default: m.ScoreReportPage })));
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
-const LegalPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.LegalPage })));
 
 function resetWindowScrollTop() {
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });

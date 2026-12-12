@@ -45,8 +45,8 @@ try {
   await detailsLinks.last().scrollIntoViewIfNeeded();
   await detailsLinks.last().click();
   await page.waitForURL('**/exams/**', { timeout: 10000 });
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(400);
+  await page.waitForSelector('text=Simulator Sections & Modules Included', { timeout: 10000 });
+  await page.waitForTimeout(250);
   const detailY = await page.evaluate(() => window.scrollY);
   assert(detailY === 0, `Deep Exam Card → Exam Details opens at top (scrollY=${detailY})`);
 
