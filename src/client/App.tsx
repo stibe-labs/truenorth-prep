@@ -4,6 +4,7 @@ import { MotionConfig } from 'motion/react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { PageTransition } from './components/motion/MotionPrimitives';
+import { SplashScreen } from './components/motion/SplashScreen';
 import { AuthProvider } from './context/AuthContext';
 import { LandingPage } from './pages/LandingPage';
 import { ExamDetailPage } from './pages/ExamDetailPage';
@@ -98,6 +99,7 @@ function AppRoutes() {
 
   return (
     <>
+      <SplashScreen />
       <ScrollManager />
       <Layout hideChrome={hideChrome}>
         <Suspense fallback={<PageSkeleton />}>

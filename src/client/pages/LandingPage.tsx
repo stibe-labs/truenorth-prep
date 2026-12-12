@@ -44,10 +44,10 @@ export function LandingPage() {
 
   return (
     <div>
-      {/* HERO — Scroll-Parallax Ottawa Civic Photography + Editorial Curtain Reveals */}
-      <section className="relative overflow-hidden bg-[#0C192C] text-white border-b border-white/10">
-        {/* Scroll-linked subtle parallax atmospheric photograph */}
-        <ParallaxBackdrop intensity={44}>
+      {/* HERO — Ultra-Clean, Vast-Breathing-Room Editorial Opening (Desktop & Mobile) */}
+      <section className="relative overflow-hidden bg-[#0C192C] text-white min-h-[86svh] sm:min-h-[90svh] flex flex-col justify-between">
+        {/* Scroll-linked subtle parallax atmospheric Ottawa skyline */}
+        <ParallaxBackdrop intensity={48}>
           <img
             src="/images/hero-canada-civic.webp"
             alt=""
@@ -55,79 +55,125 @@ export function LandingPage() {
             height={900}
             fetchPriority="high"
             decoding="async"
-            className="w-full h-full object-cover object-right opacity-72 photo-fade-right"
+            className="w-full h-full object-cover object-[74%_center] sm:object-right opacity-80 photo-fade-right"
           />
         </ParallaxBackdrop>
 
-        {/* Directional maritime slate dissolve ensuring >12:1 headline legibility */}
+        {/* Directional atmospheric dissolve — leaves right skyline luminous while guaranteeing crisp text contrast */}
         <div
           className="absolute inset-0 pointer-events-none select-none"
           style={{
             background:
-              'linear-gradient(96deg, #0C192C 0%, rgba(12,25,44,0.94) 36%, rgba(12,25,44,0.56) 66%, rgba(12,25,44,0.24) 100%)',
+              'linear-gradient(100deg, #0C192C 0%, rgba(12,25,44,0.92) 34%, rgba(12,25,44,0.46) 64%, rgba(12,25,44,0.18) 100%)',
           }}
         />
         <div
-          className="absolute inset-x-0 bottom-0 h-32 pointer-events-none select-none"
+          className="absolute inset-x-0 bottom-0 h-44 pointer-events-none select-none"
           style={{
-            background: 'linear-gradient(to top, #0C192C 0%, rgba(12,25,44,0) 100%)',
+            background: 'linear-gradient(to top, #0C192C 0%, rgba(12,25,44,0.65) 45%, rgba(12,25,44,0) 100%)',
           }}
         />
-        <TopographicContourBg tone="dark" className="absolute inset-0 w-full h-full opacity-80" />
+        <TopographicContourBg tone="dark" className="absolute inset-0 w-full h-full opacity-55" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-10 relative">
+        {/* Main Centerpiece — Strictly 4 Restrained Elements (Zero Clutter) */}
+        <div className="max-w-7xl mx-auto w-full px-5 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-12 relative flex-1 flex flex-col justify-center">
+          <div className="max-w-2xl space-y-6 sm:space-y-7">
+            <SlideReveal immediate from="left" distance={14} duration={0.5} delay={0.05}>
+              <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.16em] text-slate-300">
+                <span className="w-6 h-px bg-[#B4232C] shrink-0" aria-hidden="true" />
+                <span>Canada · Public-Safety Exam Prep</span>
+              </div>
+            </SlideReveal>
+
+            <MaskReveal immediate delay={0.12} duration={0.72}>
+              <h1 className="font-display text-[42px] sm:text-6xl lg:text-[72px] font-medium tracking-[-0.03em] leading-[1.03] text-white">
+                Prepare under real Canadian exam pressure.
+              </h1>
+            </MaskReveal>
+
+            <SlideReveal immediate from="bottom" distance={14} delay={0.24} duration={0.58}>
+              <p className="text-[15px] sm:text-lg text-slate-300/95 leading-relaxed max-w-lg">
+                Timed simulations, locked visual recall, and six-layer scorecards for OACP, CBSA, RCMP, APCAT, and
+                ETHOS.
+              </p>
+            </SlideReveal>
+
+            <SlideReveal immediate from="bottom" distance={12} delay={0.34} duration={0.55}>
+              <div className="pt-2 flex flex-col sm:flex-row gap-3 sm:items-center">
+                <Link
+                  to="/demo"
+                  className="tactile-btn inline-flex items-center justify-center px-7 py-3.5 rounded-md bg-[#B4232C] hover:bg-[#8F1B22] text-white font-medium text-sm sm:text-[15px]"
+                >
+                  Try Free Demo
+                </Link>
+                <Link
+                  to="/pricing"
+                  className="tactile-btn inline-flex items-center justify-center px-7 py-3.5 rounded-md bg-white/8 hover:bg-white/14 border border-white/20 text-white font-medium text-sm sm:text-[15px] backdrop-blur-xs"
+                >
+                  Pricing — From {formatCAD(BRAND.singleDefaultPriceCents)} CAD
+                </Link>
+              </div>
+            </SlideReveal>
+          </div>
+        </div>
+
+        {/* Quiet Architectural Bottom Horizon Line */}
+        <div className="max-w-7xl mx-auto w-full px-5 sm:px-6 lg:px-8 pb-7 pt-5 relative">
+          <div className="border-t border-white/12 pt-5 flex items-center justify-between gap-4 text-[11px] font-mono text-slate-400">
+            <span className="tracking-wide">5 Canadian Formats · One-Time CAD Access</span>
+            <a
+              href="#live-preview"
+              className="hidden sm:inline-flex items-center gap-2 text-slate-300 hover:text-white transition-colors"
+            >
+              <span className="uppercase tracking-[0.16em]">Scroll</span>
+              <span className="w-px h-4 bg-white/35 block" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* DEDICATED SPACIOUS INTERACTIVE LIVE SPECIMEN BAND (Moved cleanly out of the Hero!) */}
+      <section
+        id="live-preview"
+        className="scroll-mt-20 border-b border-[#0C192C]/10 bg-[#EFEDE6]/55 py-14 sm:py-20"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              {/* Quiet architectural jurisdiction line */}
-              <SlideReveal immediate from="left" distance={18} duration={0.5} delay={0.04}>
-                <div className="flex items-center gap-3 text-xs font-medium text-slate-300">
-                  <span className="w-6 h-px bg-[#B4232C] shrink-0" aria-hidden="true" />
-                  <span>OACP SSPO · CBSA OTEE · RCMP OEA · Alberta APCAT · BC ETHOS</span>
-                </div>
-              </SlideReveal>
-
-              {/* Editorial Curtain Reveal on Newsreader Display Headline */}
-              <MaskReveal immediate delay={0.1} duration={0.7}>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-medium tracking-[-0.025em] leading-[1.06] text-white">
-                  Train under real Canadian exam pressure, before test day counts.
-                </h1>
+            <SlideReveal from="left" distance={22} className="lg:col-span-6 space-y-5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#B4232C]">
+                Interactive Preview · Zero Signup
+              </p>
+              <MaskReveal delay={0.06}>
+                <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.02em] leading-[1.1] text-[#0C192C]">
+                  Test a live OACP question in ten seconds.
+                </h2>
               </MaskReveal>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-lg">
+                Failing the CBSA OTEE triggers a <strong className="font-semibold text-[#0C192C]">365-day ban</strong>;
+                failing the Ontario OACP SSPO costs a{' '}
+                <strong className="font-semibold text-[#0C192C]">10-month wait</strong>. See how our timed negative-marking
+                engine catches subtle traps before exam day.
+              </p>
 
-              <SlideReveal immediate from="bottom" distance={16} delay={0.22} duration={0.6}>
-                <p className="text-base sm:text-[17px] text-slate-300 leading-relaxed max-w-xl">
-                  Failing the CBSA OTEE triggers a <strong className="font-semibold text-white">365-day ban</strong>;
-                  failing the Ontario OACP SSPO requires a{' '}
-                  <strong className="font-semibold text-white">10-month wait</strong>. Practice with timed
-                  multiple-choice sections, locked visual memory windows, interactive patrol street grids, and
-                  six-layer score reports.
-                </p>
-              </SlideReveal>
-
-              <SlideReveal immediate from="bottom" distance={14} delay={0.32} duration={0.55}>
-                <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                  <Link
-                    to="/demo"
-                    className="tactile-btn inline-flex items-center justify-center px-6 py-3.5 rounded-md bg-[#B4232C] hover:bg-[#8F1B22] text-white font-medium text-sm sm:text-[15px]"
-                  >
-                    Try Free 5-Q Live Demo (Includes Memory Test)
-                  </Link>
-                  <Link
-                    to="/pricing"
-                    className="tactile-btn inline-flex items-center justify-center px-6 py-3.5 rounded-md bg-white/8 hover:bg-white/14 border border-white/20 text-white font-medium text-sm sm:text-[15px]"
-                  >
-                    View Pricing — From {formatCAD(BRAND.singleDefaultPriceCents)} CAD
-                  </Link>
+              <div className="pt-3 grid grid-cols-3 gap-5 border-t border-[#0C192C]/10">
+                <div>
+                  <span className="font-display text-2xl font-medium text-[#0C192C] block">5 Exams</span>
+                  <span className="text-xs text-slate-500">Provincial &amp; Federal</span>
                 </div>
+                <div>
+                  <span className="font-display text-2xl font-medium text-[#0C192C] block">9 Engines</span>
+                  <span className="text-xs text-slate-500">MCQ, Memory, CCTV</span>
+                </div>
+                <div>
+                  <span className="font-display text-2xl font-medium text-[#0C192C] block">6 Layers</span>
+                  <span className="text-xs text-slate-500">Score &amp; FSRS Report</span>
+                </div>
+              </div>
+            </SlideReveal>
 
-                <p className="text-xs text-slate-400 pt-4">
-                  One-time CAD access (no recurring subscription) · Instant simulator unlock upon checkout
-                </p>
-              </SlideReveal>
-            </div>
-
-            {/* Interactive Above-the-Fold 1-Click OACP Specimen Card — smooth right-slide reveal */}
-            <SlideReveal immediate from="right" distance={26} delay={0.24} duration={0.68} className="lg:col-span-5">
-              <div className="bg-[#0A1525]/84 backdrop-blur-md border border-white/14 rounded-lg p-6 shadow-2xl space-y-4">
+            {/* Clean, Spacious 1-Click Live OACP Challenge */}
+            <SlideReveal from="right" distance={22} delay={0.1} className="lg:col-span-6">
+              <div className="bg-[#0C192C] text-white border border-[#0C192C]/15 rounded-lg p-6 sm:p-7 shadow-lg space-y-4">
                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
                   <span className="font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-red-300">
                     Try 1 Live OACP Question
@@ -200,31 +246,6 @@ export function LandingPage() {
               </div>
             </SlideReveal>
           </div>
-
-          {/* Architectural Specification Ledger — staggered upward glide */}
-          <StaggerGroup
-            immediate
-            delayChildren={0.36}
-            stagger={0.07}
-            className="mt-14 pt-6 border-t border-white/12 grid grid-cols-2 lg:grid-cols-4 gap-6"
-          >
-            {[
-              { idx: '01', value: '5 Core Formats', label: 'OACP, OTEE, RCMP, APCAT, ETHOS' },
-              { idx: '02', value: '9 Engine Modes', label: 'MCQ, Memory, Street Maps, CCTV, SJT' },
-              { idx: '03', value: '6-Layer Report', label: 'Pass Gates, Pacing, Penalty & FSRS' },
-              { idx: '04', value: '$49 CAD', label: 'One-time 180-day single-exam access' },
-            ].map((item) => (
-              <StaggerItem key={item.idx} distance={14} className="space-y-1">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-[11px] text-red-300/90">{item.idx}</span>
-                  <span className="font-display text-xl sm:text-2xl font-medium text-white tabular-nums">
-                    {item.value}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-400 leading-snug">{item.label}</p>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
         </div>
       </section>
 

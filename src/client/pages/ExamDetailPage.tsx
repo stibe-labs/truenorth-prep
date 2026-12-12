@@ -106,7 +106,7 @@ export function ExamDetailPage() {
         />
         <TopographicContourBg tone="dark" className="absolute inset-0 w-full h-full opacity-65" />
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative space-y-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-10 sm:pb-14 relative space-y-6">
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors"
