@@ -70,12 +70,14 @@ interface RawSectionRow {
   delay_seconds: number;
   per_question_seconds: number | null;
   stimulus_json: string | null;
+  exhibits_json: string | null;
   sort_order: number;
 }
 
 interface RawQuestionRow {
   id: string;
   section_id: string;
+  exhibit_id: string | null;
   question_type: QuestionType;
   competency_tag: string;
   sub_skill_tag: string;
@@ -169,7 +171,7 @@ export async function getCompiledExam(
   const [sectionsRes, questionsRes] = await Promise.all([
     env.DB.prepare(
       `SELECT id, title, competency_key, section_type, instructions, duration_seconds,
-              study_seconds, delay_seconds, per_question_seconds, stimulus_json, sort_order
+              study_seconds, delay_seconds, per_question_seconds, stimulus_json, exhibits_json, sort_order
        FROM exam_sections
        WHERE exam_id = ?
        ORDER BY sort_order ASC`
@@ -177,7 +179,7 @@ export async function getCompiledExam(
       .bind(examRow.id)
       .all<RawSectionRow>(),
     env.DB.prepare(
-      `SELECT id, section_id, question_type, competency_tag, sub_skill_tag, prompt,
+      `SELECT id, section_id, exhibit_id, question_type, competency_tag, sub_skill_tag, prompt,
               visual_data_json, options_json, correct_answer, explanation,
               distractor_rationales_json, difficulty, target_seconds, sort_order
        FROM questions
@@ -202,11 +204,21 @@ export async function getCompiledExam(
 
   for (const sec of sectionsRes.results) {
     const stimulus = safeJsonParse<MemoryStimulus | null>(sec.stimulus_json, null);
+    const exhibits = safeJsonParse<MemoryStimulus[]>(sec.exhibits_json, []);
+    const exhibitLookup = new Map<string, MemoryStimulus>();
+    if (stimulus?.id) exhibitLookup.set(stimulus.id, stimulus);
+    if (stimulus?.sceneKey) exhibitLookup.set(stimulus.sceneKey, stimulus);
+    for (const ex of exhibits) {
+      if (ex.id) exhibitLookup.set(ex.id, ex);
+      if (ex.sceneKey) exhibitLookup.set(ex.sceneKey, ex);
+    }
+
     const secQs = questionsBySection.get(sec.id) ?? [];
     const publicQs: PublicQuestionDTO[] = secQs.map((q) => {
       const visualData = safeJsonParse<QuestionVisualData | null>(q.visual_data_json, null);
       const options = safeJsonParse<QuestionOption[]>(q.options_json, []);
       const distractorRationales = safeJsonParse<Record<string, string>>(q.distractor_rationales_json, {});
+      const matchedStimulus = (q.exhibit_id ? exhibitLookup.get(q.exhibit_id) : null) ?? stimulus;
 
       orderedQuestionIds.push(q.id);
       keysById[q.id] = {
@@ -218,7 +230,7 @@ export async function getCompiledExam(
         subSkillTag: q.sub_skill_tag,
         prompt: q.prompt,
         visualData,
-        stimulus,
+        stimulus: matchedStimulus,
         options,
         correctAnswer: q.correct_answer,
         explanation: q.explanation,
@@ -229,6 +241,7 @@ export async function getCompiledExam(
       return {
         id: q.id,
         sectionId: sec.id,
+        exhibitId: q.exhibit_id ?? null,
         questionType: q.question_type,
         competencyTag: q.competency_tag,
         subSkillTag: q.sub_skill_tag,
@@ -252,6 +265,7 @@ export async function getCompiledExam(
       delaySeconds: sec.delay_seconds,
       perQuestionSeconds: sec.per_question_seconds,
       stimulus,
+      exhibits: exhibits.length > 0 ? exhibits : undefined,
       sortOrder: sec.sort_order,
       questions: publicQs,
     });
@@ -292,7 +306,10 @@ export async function getFreeDemoPack(
   const qMap = oacp.publicPack.sections[2]?.questions.find((q) => q.id === 'q_oacp_11');
   const qManifest = cbsa.publicPack.sections[0]?.questions.find((q) => q.id === 'q_cbsa_01');
   const rcmpMemSec = rcmp.publicPack.sections[0];
-  const rcmpMemQs = rcmpMemSec?.questions.slice(0, 2) ?? [];
+  const rcmpOrigMemQs = (rcmpMemSec?.questions ?? []).filter(
+    (q) => !q.exhibitId || q.exhibitId === 'rcmp_lineup_1'
+  );
+  const rcmpMemQs = (rcmpOrigMemQs.length >= 2 ? rcmpOrigMemQs : rcmpMemSec?.questions ?? []).slice(0, 2);
 
   const demoExam: ExamSummaryDTO = {
     ...oacp.publicPack.exam,

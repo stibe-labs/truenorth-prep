@@ -26,6 +26,7 @@ export const loginSchema = z.object({
 export const startAttemptSchema = z.object({
   examSlug: z.string().trim().min(2).max(64),
   mode: z.enum(['exam', 'practice', 'weak_drill']).default('exam'),
+  sessionSize: z.enum(['official', 'sprint']).optional(),
   sectionId: z.string().trim().min(2).max(80).nullable().optional(),
   autoAdvanceSeconds: z.number().int().min(10).max(180).nullable().optional(),
   negativeMarkingEnabled: z.boolean().optional(),

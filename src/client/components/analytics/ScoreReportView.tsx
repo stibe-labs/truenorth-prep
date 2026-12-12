@@ -513,7 +513,7 @@ function ReviewCard({
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#B91C1C]">
                 <Eye className="w-3.5 h-3.5" /> Re-Unlocked Memory Reference
               </span>
-              {item.stimulus.kind === 'mugshot_lineup' && <RcmpSuspectLineupSvg />}
+              {item.stimulus.kind === 'mugshot_lineup' && <RcmpSuspectLineupSvg stimulus={item.stimulus} />}
               {item.stimulus.kind === 'study_booklet' && item.stimulus.cards && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {item.stimulus.cards.map((card) => (
@@ -536,6 +536,10 @@ function ReviewCard({
                       sceneKey={f.sceneKey}
                       timestamp={f.timestamp}
                       caption={f.caption}
+                      cameraLabel={f.cameraLabel}
+                      badgeText={f.badgeText}
+                      accentColor={f.accentColor}
+                      detailChips={f.detailChips}
                     />
                   ))}
                 </div>

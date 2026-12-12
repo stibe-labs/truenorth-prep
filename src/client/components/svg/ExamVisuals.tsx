@@ -1,8 +1,220 @@
 import { useState } from 'react';
-import type { QuestionVisualData } from '../../../shared/types';
+import type {
+  DynamicCubeNetSpec,
+  DynamicRotationSpec,
+  DynamicStreetGridSpec,
+  MemoryStimulus,
+  QuestionVisualData,
+} from '../../../shared/types';
 
-/** Interactive Ontario One-Way Patrol Street Grid SVG (Matches OACP Questions 11 & 12) */
-export function OntarioStreetMapSvg({ title }: { title?: string }) {
+const LANDMARK_TONES = {
+  blue: { fill: '#DBEAFE', stroke: '#1D4ED8', title: '#1E3A8A', sub: '#1D4ED8' },
+  red: { fill: '#FEE2E2', stroke: '#B91C1C', title: '#991B1B', sub: '#B91C1C' },
+  amber: { fill: '#FEF3C7', stroke: '#B45309', title: '#92400E', sub: '#B45309' },
+  green: { fill: '#DCFCE7', stroke: '#15803D', title: '#166534', sub: '#15803D' },
+  navy: { fill: '#0B1628', stroke: '#0B1628', title: '#FFFFFF', sub: '#93C5FD' },
+} as const;
+
+/** Dynamic Data-Driven Patrol Street Grid SVG (Supports 100+ BFS-Verified One-Way Grids) */
+function DynamicStreetGridSvg({ grid, title }: { grid: DynamicStreetGridSpec; title?: string }) {
+  // Fixed crisp 2x2 intersection grid geometry matching OntarioStreetMapSvg layout
+  const aveYs = [105, 235];
+  const stXs = [155, 345];
+  const slotX = [24, 186, 380];
+  const slotW = [104, 128, 108];
+  const slotY = [22, 146, 272];
+  const slotH = [52, 54, 54];
+
+  const ave0 = grid.avenues[0] ?? { name: 'Queen Ave', dir: 'west' as const };
+  const ave1 = grid.avenues[1] ?? { name: 'Front Ave', dir: 'two-way' as const };
+  const st0 = grid.streets[0] ?? { name: 'King St', dir: 'two-way' as const };
+  const st1 = grid.streets[1] ?? { name: 'Bay St', dir: 'north' as const };
+
+  const dirTag = (d: string) =>
+    d === 'west'
+      ? '1-WAY ←'
+      : d === 'east'
+        ? '1-WAY →'
+        : d === 'north'
+          ? '1-WAY ↑'
+          : d === 'south'
+            ? '1-WAY ↓'
+            : '2-WAY';
+
+  const startX = stXs[grid.startMarker?.streetIdx ?? 0] ?? 155;
+  const startY = grid.startMarker?.avenueIdx === 0 ? 52 : grid.startMarker?.avenueIdx === 1 ? 172 : 298;
+  const rotMap = { N: 0, E: 90, S: 180, W: 270 } as const;
+  const startRot = rotMap[grid.startMarker?.facing ?? 'N'];
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
+      {title && <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-3">{title}</p>}
+      <svg
+        viewBox="0 0 560 360"
+        className="w-full h-auto rounded-lg bg-slate-50 border border-slate-200"
+        role="img"
+        aria-label={`Patrol street grid with ${ave0.name} (${ave0.dir}), ${ave1.name} (${ave1.dir}), ${st0.name} (${st0.dir}), and ${st1.name} (${st1.dir})`}
+      >
+        <rect x="0" y="0" width="560" height="360" fill="#F1F5F9" />
+
+        {/* Compass Rose */}
+        <g transform="translate(514, 48)">
+          <circle r="24" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+          <polygon points="0,-18 4.5,-3.5 -4.5,-3.5" fill="#B91C1C" />
+          <polygon points="0,18 4.5,3.5 -4.5,3.5" fill="#64748B" />
+          <text x="0" y="-27" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0F172A">N</text>
+          <text x="0" y="34" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#475569">S</text>
+          <text x="30" y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#475569">E</text>
+          <text x="-30" y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#475569">W</text>
+        </g>
+
+        {/* Horizontal Avenues */}
+        <rect x="20" y={aveYs[0] - 17} width="462" height="34" fill="#334155" />
+        <rect x="20" y={aveYs[1] - 17} width="462" height="34" fill="#334155" />
+
+        {/* Vertical Streets */}
+        <rect x={stXs[0] - 17} y="16" width="34" height="328" fill="#334155" />
+        <rect x={stXs[1] - 17} y="16" width="34" height="328" fill="#334155" />
+
+        {/* Avenue markings */}
+        {[ave0, ave1].map((ave, idx) => {
+          const y = aveYs[idx];
+          if (ave.dir === 'two-way') {
+            return (
+              <line
+                key={ave.name}
+                x1="25"
+                y1={y}
+                x2="475"
+                y2={y}
+                stroke="#F8FAFC"
+                strokeWidth="1.5"
+                strokeDasharray="8 6"
+              />
+            );
+          }
+          const isWest = ave.dir === 'west';
+          return (
+            <g key={ave.name} fill="#FDE047">
+              {[86, 252].map((cx) =>
+                isWest ? (
+                  <polygon
+                    key={cx}
+                    points={`${cx - 24},${y} ${cx - 7},${y - 8} ${cx - 7},${y - 3} ${cx + 26},${y - 3} ${cx + 26},${y + 3} ${cx - 7},${y + 3} ${cx - 7},${y + 8}`}
+                  />
+                ) : (
+                  <polygon
+                    key={cx}
+                    points={`${cx + 24},${y} ${cx + 7},${y - 8} ${cx + 7},${y - 3} ${cx - 26},${y - 3} ${cx - 26},${y + 3} ${cx + 7},${y + 3} ${cx + 7},${y + 8}`}
+                  />
+                )
+              )}
+            </g>
+          );
+        })}
+
+        {/* Street markings */}
+        {[st0, st1].map((st, idx) => {
+          const x = stXs[idx];
+          if (st.dir === 'two-way') {
+            return (
+              <line
+                key={st.name}
+                x1={x}
+                y1="22"
+                x2={x}
+                y2="340"
+                stroke="#F8FAFC"
+                strokeWidth="1.5"
+                strokeDasharray="8 6"
+              />
+            );
+          }
+          const isNorth = st.dir === 'north';
+          return (
+            <g key={st.name} fill="#FDE047">
+              {[172, 294].map((cy) =>
+                isNorth ? (
+                  <polygon
+                    key={cy}
+                    points={`${x},${cy - 22} ${x - 8},${cy - 6} ${x - 3},${cy - 6} ${x - 3},${cy + 24} ${x + 3},${cy + 24} ${x + 3},${cy - 6} ${x + 8},${cy - 6}`}
+                  />
+                ) : (
+                  <polygon
+                    key={cy}
+                    points={`${x},${cy + 22} ${x - 8},${cy + 6} ${x - 3},${cy + 6} ${x - 3},${cy - 24} ${x + 3},${cy - 24} ${x + 3},${cy + 6} ${x + 8},${cy + 6}`}
+                  />
+                )
+              )}
+            </g>
+          );
+        })}
+
+        {/* Street & Avenue Clean Pill Badges */}
+        <g>
+          <rect x="179" y="125" width="142" height="18" rx="4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+          <text x="250" y="137" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#0F172A">
+            {ave0.name.toUpperCase()} · {dirTag(ave0.dir)}
+          </text>
+
+          <rect x="179" y="255" width="142" height="18" rx="4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+          <text x="250" y="267" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#0F172A">
+            {ave1.name.toUpperCase()} · {dirTag(ave1.dir)}
+          </text>
+
+          <rect x="180" y="200" width="140" height="17" rx="4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+          <text x="250" y="211.5" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="#0F172A">
+            ← {st0.name.toUpperCase()} ({dirTag(st0.dir)})
+          </text>
+
+          <rect x="180" y="280" width="140" height="17" rx="4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+          <text x="250" y="291.5" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="#0F172A">
+            {st1.name.toUpperCase()} ({dirTag(st1.dir)}) →
+          </text>
+        </g>
+
+        {/* Landmarks */}
+        {grid.landmarks.map((lm) => {
+          const x = slotX[Math.min(2, Math.max(0, lm.col))];
+          const y = slotY[Math.min(2, Math.max(0, lm.row))];
+          const w = slotW[Math.min(2, Math.max(0, lm.col))];
+          const h = slotH[Math.min(2, Math.max(0, lm.row))];
+          const tone = LANDMARK_TONES[lm.tone] ?? LANDMARK_TONES.blue;
+          return (
+            <g key={`${lm.name}-${lm.col}-${lm.row}`}>
+              <rect x={x} y={y} width={w} height={h} rx="6" fill={tone.fill} stroke={tone.stroke} strokeWidth="1.5" />
+              <text x={x + w / 2} y={y + 22} textAnchor="middle" fontSize="10.2" fontWeight="700" fill={tone.title}>
+                {lm.name}
+              </text>
+              <text x={x + w / 2} y={y + 37} textAnchor="middle" fontSize="8.6" fill={tone.sub}>
+                {lm.sublabel}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Cruiser Start Marker */}
+        {grid.startMarker && (
+          <g transform={`translate(${startX}, ${startY}) rotate(${startRot})`}>
+            <polygon points="0,-11 -8,8 8,8" fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.5" />
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+/** Interactive Ontario One-Way Patrol Street Grid SVG (Supports Legacy + Dynamic Street Grids) */
+export function OntarioStreetMapSvg({
+  title,
+  streetGrid,
+}: {
+  title?: string;
+  streetGrid?: DynamicStreetGridSpec;
+}) {
+  if (streetGrid) {
+    return <DynamicStreetGridSvg grid={streetGrid} title={title} />;
+  }
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
       {title && <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-3">{title}</p>}
@@ -106,8 +318,114 @@ export function OntarioStreetMapSvg({ title }: { title?: string }) {
   );
 }
 
-/** High-Detail RCMP Forensic Suspect Lineup & Vehicle BOLO SVG (Matches RCMP Memory Questions 1–4) */
-export function RcmpSuspectLineupSvg() {
+/** High-Detail RCMP Forensic Suspect Lineup & Vehicle BOLO SVG (Supports Legacy + 20 Dynamic BOLO Exhibits) */
+export function RcmpSuspectLineupSvg({ stimulus }: { stimulus?: MemoryStimulus | null }) {
+  if (stimulus?.suspects && stimulus.suspects.length > 0 && stimulus.vehicle) {
+    const v = stimulus.vehicle;
+    return (
+      <div className="bg-[#0B1628] text-white rounded-2xl border border-slate-700 p-4 sm:p-6 shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700">
+          <div>
+            <span className="inline-block px-2 py-0.5 rounded bg-red-600 text-[10px] font-bold tracking-wider uppercase">
+              RCMP URGENT BOLO BRIEFING
+            </span>
+            <h3 className="text-base sm:text-lg font-bold mt-1">{stimulus.title}</h3>
+          </div>
+          {stimulus.caseNumber && (
+            <span className="font-mono text-xs bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-amber-300">
+              {stimulus.caseNumber}
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          {stimulus.suspects.map((s) => (
+            <div key={s.name} className="bg-slate-900/90 border border-slate-700 rounded-xl p-3.5">
+              <div className="text-[11px] font-mono text-slate-400 mb-2">
+                SUSPECT #{s.number} · {s.height}
+              </div>
+              <svg
+                viewBox="0 0 180 140"
+                className="w-full h-32 rounded-lg bg-slate-200 border border-slate-600 mb-2.5"
+                role="img"
+                aria-label={`Suspect ${s.number} ${s.name}, ${s.height}, ${s.jacketLabel}, ${s.markLabel}`}
+              >
+                <line x1="0" y1="30" x2="180" y2="30" stroke="#CBD5E1" strokeWidth="1" />
+                <line x1="0" y1="60" x2="180" y2="60" stroke="#CBD5E1" strokeWidth="1" />
+                <line x1="0" y1="90" x2="180" y2="90" stroke="#CBD5E1" strokeWidth="1" />
+                <path d="M35,140 C38,104 60,96 90,96 C120,96 142,104 145,140 Z" fill={s.jacketColor} />
+                <line x1="90" y1="96" x2="90" y2="140" stroke="#E2E8F0" strokeOpacity="0.4" strokeWidth="2" />
+                <rect x="80" y="78" width="20" height="22" fill={s.skinTone} />
+                <ellipse cx="90" cy="58" rx="22" ry="27" fill={s.skinTone} />
+                {s.hatColor ? (
+                  <>
+                    <path d="M66,46 C66,24 114,24 114,46 Z" fill={s.hatColor} />
+                    <rect x="64" y="42" width="60" height="7" rx="3" fill={s.hatColor} />
+                  </>
+                ) : (
+                  <path d="M68,47 C68,25 112,25 112,47 C104,37 76,37 68,47 Z" fill={s.hairColor} />
+                )}
+                {s.beard && (
+                  <path d="M68,62 C68,86 112,86 112,62 C108,74 72,74 68,62 Z" fill={s.hairColor} />
+                )}
+                {s.glasses && (
+                  <g fill="none" stroke="#0F172A" strokeWidth="2.2">
+                    <rect x="72" y="51" width="15" height="10" rx="2" />
+                    <rect x="93" y="51" width="15" height="10" rx="2" />
+                    <line x1="87" y1="56" x2="93" y2="56" />
+                  </g>
+                )}
+                <circle cx="81" cy="56" r="2.3" fill="#0F172A" />
+                <circle cx="99" cy="56" r="2.3" fill="#0F172A" />
+                <line x1="84" y1="73" x2="96" y2="73" stroke="#7C2D12" strokeWidth="2" strokeLinecap="round" />
+                {s.scarSide === 'right' && (
+                  <line x1="72" y1="63" x2="80" y2="71" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
+                )}
+                {s.scarSide === 'left' && (
+                  <line x1="100" y1="63" x2="108" y2="71" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
+                )}
+              </svg>
+              <p className="font-bold text-sm text-white">{s.name}</p>
+              <ul className="text-xs text-slate-300 mt-1 space-y-0.5">
+                <li>• {s.jacketLabel}</li>
+                <li className="text-amber-300 font-medium">• {s.markLabel}</li>
+                {s.notes.map((n) => (
+                  <li key={n}>• {n}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 bg-slate-900 border border-slate-700 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <svg viewBox="0 0 140 60" className="w-28 h-12 shrink-0" role="img" aria-label={v.bodyLabel}>
+              <path
+                d="M14,40 L26,22 L52,16 L96,16 L116,26 L128,30 L128,44 L14,44 Z"
+                fill={v.colorHex}
+                stroke="#475569"
+                strokeWidth="2"
+              />
+              <polygon points="34,24 54,19 88,19 102,26 34,26" fill="#1E293B" />
+              <circle cx="38" cy="44" r="9" fill="#0F172A" stroke="#94A3B8" strokeWidth="2" />
+              <circle cx="104" cy="44" r="9" fill="#0F172A" stroke="#94A3B8" strokeWidth="2" />
+            </svg>
+            <div>
+              <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Associated Vehicle</p>
+              <p className="text-sm font-bold text-white">{v.bodyLabel}</p>
+              <p className="text-xs text-amber-300 mt-0.5">{v.lastSeen}</p>
+            </div>
+          </div>
+          <div className="bg-white text-[#0B1628] rounded-lg border-2 border-blue-800 px-4 py-2 text-center shadow-sm shrink-0">
+            <span className="block text-[9px] font-bold tracking-widest uppercase text-blue-800">
+              CANADA · {v.plateProvince}
+            </span>
+            <span className="font-mono font-extrabold text-xl tracking-widest">{v.plateNumber}</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="bg-[#0B1628] text-white rounded-2xl border border-slate-700 p-4 sm:p-6 shadow-lg">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700">
@@ -237,8 +555,146 @@ export function RcmpSuspectLineupSvg() {
   );
 }
 
-/** Spatial Rotation & 3D Cube Net SVGs (Matches RCMP Spatial Questions 11 & 12) */
-export function SpatialVisualSvg({ spatialKey, title }: { spatialKey?: string; title?: string }) {
+/** Spatial Rotation & 3D Cube Net SVGs (Supports Legacy + Data-Driven Dynamic Spatial Puzzles) */
+export function SpatialVisualSvg({
+  spatialKey,
+  title,
+  cubeNet,
+  rotation2d,
+}: {
+  spatialKey?: string;
+  title?: string;
+  cubeNet?: DynamicCubeNetSpec;
+  rotation2d?: DynamicRotationSpec;
+}) {
+  if (cubeNet && cubeNet.faces.length === 6) {
+    const coords = [
+      { x: 150, y: 15 },
+      { x: 90, y: 75 },
+      { x: 150, y: 75 },
+      { x: 210, y: 75 },
+      { x: 150, y: 135 },
+      { x: 150, y: 195 },
+    ];
+    return (
+      <div className="bg-white border border-slate-200 rounded-xl p-5">
+        {title && <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-3">{title}</p>}
+        <svg
+          viewBox="0 0 360 280"
+          className="w-full max-w-sm mx-auto h-auto"
+          role="img"
+          aria-label={`Unfolded 6-face cube net with symbols ${cubeNet.faces.map((f) => f.sym).join(', ')}`}
+        >
+          {cubeNet.faces.map((face, i) => (
+            <g key={i}>
+              <rect
+                x={coords[i].x}
+                y={coords[i].y}
+                width="60"
+                height="60"
+                fill={face.highlight ? '#FEE2E2' : '#F8FAFC'}
+                stroke="#334155"
+                strokeWidth="2"
+              />
+              <text
+                x={coords[i].x + 30}
+                y={coords[i].y + 39}
+                textAnchor="middle"
+                fontSize="24"
+                fontWeight="700"
+                fill={face.highlight ? '#B91C1C' : '#0F172A'}
+              >
+                {face.sym}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    );
+  }
+
+  if (rotation2d) {
+    const ShapeGlyph = ({
+      shape,
+      transform,
+      flip = false,
+    }: {
+      shape: DynamicRotationSpec['shape'];
+      transform: string;
+      flip?: boolean;
+    }) => (
+      <g transform={transform}>
+        <g transform={flip ? 'scale(-1, 1)' : undefined}>
+          {shape === 'L' && (
+            <path d="M-16,-28 L0,-28 L0,12 L24,12 L24,28 L-16,28 Z" fill="#0B1628" stroke="#334155" strokeWidth="2" />
+          )}
+          {shape === 'F' && (
+            <path
+              d="M-18,-28 L20,-28 L20,-14 L-4,-14 L-4,-4 L14,-4 L14,10 L-4,10 L-4,28 L-18,28 Z"
+              fill="#0B1628"
+              stroke="#334155"
+              strokeWidth="2"
+            />
+          )}
+          {shape === 'P' && (
+            <path
+              d="M-18,-28 L14,-28 L22,-20 L22,0 L14,8 L-4,8 L-4,28 L-18,28 Z M-4,-16 L-4,-4 L8,-4 L8,-16 Z"
+              fillRule="evenodd"
+              fill="#0B1628"
+              stroke="#334155"
+              strokeWidth="2"
+            />
+          )}
+          {shape === 'Z' && (
+            <path
+              d="M-24,-24 L14,-24 L14,-10 L-4,10 L24,10 L24,24 L-22,24 L-22,10 L-4,-10 L-24,-10 Z"
+              fill="#0B1628"
+              stroke="#334155"
+              strokeWidth="2"
+            />
+          )}
+          {shape === 'T' && (
+            <path
+              d="M-24,-26 L24,-26 L24,-10 L8,-10 L8,26 L-8,26 L-8,-10 L-24,-10 Z"
+              fill="#0B1628"
+              stroke="#334155"
+              strokeWidth="2"
+            />
+          )}
+          {/* Directional crimson beacon marker on asymmetric corner */}
+          <circle cx="10" cy="-18" r="5" fill="#DC2626" />
+          <circle cx="-10" cy="18" r="4" fill="#FDE047" />
+        </g>
+      </g>
+    );
+
+    return (
+      <div className="bg-white border border-slate-200 rounded-xl p-5">
+        {title && <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-3">{title}</p>}
+        <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-center">
+          <div className="sm:col-span-1 flex flex-col items-center p-3 rounded-lg bg-slate-100 border border-slate-300">
+            <span className="text-[11px] font-bold uppercase text-slate-600 mb-1">Reference</span>
+            <svg viewBox="-40 -40 80 80" className="w-20 h-20" role="img" aria-label={`Reference ${rotation2d.shape} shape`}>
+              <ShapeGlyph shape={rotation2d.shape} transform="rotate(0)" />
+            </svg>
+          </div>
+          <div className="sm:col-span-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {rotation2d.options.map((opt) => (
+              <div
+                key={opt.label}
+                className="flex flex-col items-center p-3 rounded-lg bg-slate-50 border border-slate-200"
+              >
+                <span className="text-xs font-bold text-slate-800 mb-1">{opt.label}</span>
+                <svg viewBox="-40 -40 80 80" className="w-20 h-20" role="img" aria-label={opt.label}>
+                  <ShapeGlyph shape={rotation2d.shape} transform={`rotate(${opt.rot})`} flip={opt.flip} />
+                </svg>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (spatialKey === 'rcmp_cube_1') {
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-5">
@@ -316,27 +772,75 @@ export function SpatialVisualSvg({ spatialKey, title }: { spatialKey?: string; t
   );
 }
 
-/** Play-Once ETHOS Crime Scene CCTV Storyboard Visuals */
+/** Play-Once ETHOS Crime Scene CCTV Storyboard Visuals (Supports Legacy + Dynamic Multi-Case CCTV Feeds) */
 export function EthosCrimeFrameSvg({
   sceneKey,
   timestamp,
   caption,
+  cameraLabel,
+  badgeText,
+  accentColor,
+  detailChips,
 }: {
   sceneKey: string;
   timestamp: string;
   caption: string;
+  cameraLabel?: string;
+  badgeText?: string;
+  accentColor?: string;
+  detailChips?: string[];
 }) {
+  const isLegacy =
+    sceneKey === 'ethos_frame_1' ||
+    sceneKey === 'ethos_frame_2' ||
+    sceneKey === 'ethos_frame_3' ||
+    sceneKey === 'ethos_frame_4';
+
   return (
     <div className="bg-slate-950 text-white rounded-2xl border border-slate-700 overflow-hidden shadow-xl">
       <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800 font-mono text-xs">
         <span className="inline-flex items-center gap-2 text-red-400 font-bold">
           <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
-          CAM-02 · PACIFIC CORNER MART (PLAY-ONCE)
+          {cameraLabel || 'CAM-02 · PACIFIC CORNER MART (PLAY-ONCE)'}
         </span>
         <span className="text-emerald-300">{timestamp} PST</span>
       </div>
 
-      <svg viewBox="0 0 640 240" className="w-full h-56 sm:h-64 bg-slate-900" role="img" aria-label={caption}>
+      {!isLegacy ? (
+        <div className="relative bg-slate-900 px-5 py-7 sm:py-9 border-b border-slate-800 overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-20 pointer-events-none"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(0deg, rgba(148,163,184,0.22) 0px, rgba(148,163,184,0.22) 1px, transparent 1px, transparent 4px)',
+            }}
+          />
+          <div className="relative max-w-2xl mx-auto space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span
+                className="px-2.5 py-1 rounded font-mono text-[11px] font-bold uppercase tracking-wider text-white"
+                style={{ backgroundColor: accentColor || '#B4232C' }}
+              >
+                {badgeText || 'LIVE OBSERVATION FEED'}
+              </span>
+              <span className="font-mono text-[11px] text-slate-400">REC ● NO PAUSE / NO REWIND</span>
+            </div>
+            {detailChips && detailChips.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {detailChips.map((chip) => (
+                  <span
+                    key={chip}
+                    className="px-3 py-1.5 rounded-lg bg-slate-800/95 border border-slate-700 font-mono text-xs font-semibold text-amber-200"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <svg viewBox="0 0 640 240" className="w-full h-56 sm:h-64 bg-slate-900" role="img" aria-label={caption}>
         {/* Subtle CCTV scanlines */}
         <rect x="0" y="0" width="640" height="240" fill="#0F172A" />
         <line x1="0" y1="185" x2="640" y2="185" stroke="#334155" strokeWidth="2" />
@@ -415,6 +919,7 @@ export function EthosCrimeFrameSvg({
           </g>
         )}
       </svg>
+      )}
 
       <div className="px-5 py-4 bg-slate-900/95 border-t border-slate-800 text-sm text-slate-100 leading-relaxed">
         {caption}
@@ -428,11 +933,18 @@ export function QuestionVisualRenderer({ visual }: { visual: QuestionVisualData 
   const [checkedRows, setCheckedRows] = useState<Record<number, boolean>>({});
 
   if (visual.kind === 'street_map') {
-    return <OntarioStreetMapSvg title={visual.title} />;
+    return <OntarioStreetMapSvg title={visual.title} streetGrid={visual.streetGrid} />;
   }
 
   if (visual.kind === 'spatial_rotation') {
-    return <SpatialVisualSvg spatialKey={visual.spatialKey} title={visual.title} />;
+    return (
+      <SpatialVisualSvg
+        spatialKey={visual.spatialKey}
+        title={visual.title}
+        cubeNet={visual.cubeNet}
+        rotation2d={visual.rotation2d}
+      />
+    );
   }
 
   if (visual.kind === 'manifest_table') {

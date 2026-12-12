@@ -59,6 +59,12 @@ interface AdminQuestionsResp {
     competency_key: string;
     section_type: string;
   }>;
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
   questions: Array<{
     id: string;
     section_id: string;
@@ -80,6 +86,9 @@ export function AdminPage() {
   const [selectedExamId, setSelectedExamId] = useState<string>('exam_oacp_sspo');
   const [qData, setQData] = useState<AdminQuestionsResp | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [filterSectionId, setFilterSectionId] = useState('');
+  const [page, setPage] = useState(1);
   const [toast, setToast] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
 
@@ -114,14 +123,42 @@ export function AdminPage() {
     setOverview(res);
   }, []);
 
-  const loadQuestions = useCallback(async (examId: string) => {
-    const res = await apiRequest<AdminQuestionsResp>(`/api/admin/exams/${encodeURIComponent(examId)}/questions`);
-    setQData(res);
-    if (res.sections[0]) {
-      setSectionId(res.sections[0].id);
-      setCompetencyTag(res.sections[0].competency_key);
-    }
-  }, []);
+  const loadQuestions = useCallback(
+    async (examId: string, pageNum = 1, q = '', secFilter = '') => {
+      const params = new URLSearchParams({
+        page: String(pageNum),
+        limit: '50',
+      });
+      if (q.trim()) params.set('q', q.trim());
+      if (secFilter) params.set('sectionId', secFilter);
+
+      const res = await apiRequest<AdminQuestionsResp>(
+        `/api/admin/exams/${encodeURIComponent(examId)}/questions?${params.toString()}`
+      );
+      setQData(res);
+      if (res.sections[0] && !sectionId) {
+        setSectionId(res.sections[0].id);
+        setCompetencyTag(res.sections[0].competency_key);
+      }
+    },
+    [sectionId]
+  );
+
+  // 300ms debounced search for server-side filtering across 5,000+ questions
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchTerm]);
+
+  // Reset pagination & filters when switching exams
+  useEffect(() => {
+    setPage(1);
+    setFilterSectionId('');
+    setSectionId('');
+  }, [selectedExamId]);
 
   useEffect(() => {
     if (state.status === 'guest') {
@@ -139,7 +176,7 @@ export function AdminPage() {
 
   useEffect(() => {
     if (state.status === 'authenticated' && user?.role === 'admin' && selectedExamId) {
-      void loadQuestions(selectedExamId);
+      void loadQuestions(selectedExamId, page, debouncedSearch, filterSectionId);
       const activeEx = overview?.exams.find((e) => e.id === selectedExamId);
       if (activeEx) {
         setEditPriceDollars(Math.round(activeEx.price_cents / 100));
@@ -147,7 +184,7 @@ export function AdminPage() {
         setEditPassPct(activeEx.pass_threshold_pct);
       }
     }
-  }, [loadQuestions, overview?.exams, selectedExamId, state.status, user?.role]);
+  }, [debouncedSearch, filterSectionId, loadQuestions, overview?.exams, page, selectedExamId, state.status, user?.role]);
 
   async function handleSaveExamSettings(e: React.FormEvent) {
     e.preventDefault();
@@ -196,7 +233,7 @@ export function AdminPage() {
       setToast(`Bulk imported ${res.importedCount} questions atomically and republished KV cache (v${res.publishedVersion}).`);
       setBulkJson('');
       setBulkMode(false);
-      await Promise.all([loadQuestions(selectedExamId), loadOverview()]);
+      await Promise.all([loadQuestions(selectedExamId, page, debouncedSearch, filterSectionId), loadOverview()]);
     } catch (err) {
       setToast(err instanceof Error ? err.message : 'Bulk JSON import failed.');
     } finally {
@@ -263,7 +300,7 @@ export function AdminPage() {
       setOptC('');
       setOptD('');
       setExplanation('');
-      await Promise.all([loadQuestions(selectedExamId), loadOverview()]);
+      await Promise.all([loadQuestions(selectedExamId, page, debouncedSearch, filterSectionId), loadOverview()]);
     } catch (err) {
       setToast(err instanceof Error ? err.message : 'Failed to create question.');
     } finally {
@@ -275,7 +312,7 @@ export function AdminPage() {
     try {
       await apiRequest(`/api/admin/questions/${encodeURIComponent(qId)}`, { method: 'DELETE' });
       setToast('Question removed and KV edge pack republished.');
-      await Promise.all([loadQuestions(selectedExamId), loadOverview()]);
+      await Promise.all([loadQuestions(selectedExamId, page, debouncedSearch, filterSectionId), loadOverview()]);
     } catch (err) {
       setToast(err instanceof Error ? err.message : 'Delete failed.');
     }
@@ -294,12 +331,7 @@ export function AdminPage() {
     );
   }
 
-  const filteredQuestions = (qData?.questions ?? []).filter(
-    (q) =>
-      !searchTerm.trim() ||
-      q.prompt.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      q.competency_tag.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredQuestions = qData?.questions ?? [];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 space-y-8">
@@ -446,18 +478,43 @@ export function AdminPage() {
         {/* Existing Questions */}
         <section className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="text-base font-extrabold text-slate-900">
-              Active Questions ({filteredQuestions.length})
-            </h2>
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type="search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Filter by prompt or competency..."
-                className="pl-9 pr-3 py-2 rounded-lg border border-slate-300 text-xs w-full sm:w-64"
-              />
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900">
+                Active Questions ({(qData?.pagination?.total ?? filteredQuestions.length).toLocaleString()})
+              </h2>
+              {qData?.pagination && (
+                <p className="text-[11px] font-mono text-slate-500">
+                  Page {qData.pagination.page} of {qData.pagination.totalPages} · Showing {filteredQuestions.length} items
+                </p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filter by section"
+                value={filterSectionId}
+                onChange={(e) => {
+                  setFilterSectionId(e.target.value);
+                  setPage(1);
+                }}
+                className="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-slate-50 text-slate-800 max-w-[200px]"
+              >
+                <option value="">All sections</option>
+                {(qData?.sections ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+              </select>
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                <input
+                  type="search"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search bank (prompt, tag)..."
+                  className="pl-9 pr-3 py-2 rounded-lg border border-slate-300 text-xs w-full sm:w-56"
+                />
+              </div>
             </div>
           </div>
 
@@ -486,6 +543,30 @@ export function AdminPage() {
               </div>
             ))}
           </div>
+
+          {qData?.pagination && qData.pagination.totalPages > 1 && (
+            <div className="flex items-center justify-between pt-3 border-t border-slate-200 text-xs">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+              >
+                ← Previous 50
+              </button>
+              <span className="font-mono text-slate-600">
+                Page {qData.pagination.page} / {qData.pagination.totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= qData.pagination.totalPages}
+                onClick={() => setPage((p) => p + 1)}
+                className="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+              >
+                Next 50 →
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Add Question / Bulk JSON Importer Panel */}

@@ -55,28 +55,61 @@ adminRoutes.get('/overview', async (c) => {
   });
 });
 
-/** List sections & questions for a chosen exam (Admin only — includes answer keys & rationales) */
+/** List sections & bounded paginated questions for a chosen exam (Admin only — includes answer keys & rationales) */
 adminRoutes.get('/exams/:examId/questions', async (c) => {
   const examId = c.req.param('examId');
-  const [sectionsRes, questionsRes] = await Promise.all([
+  const page = Math.max(1, Number.parseInt(c.req.query('page') || '1', 10) || 1);
+  const limit = Math.min(100, Math.max(10, Number.parseInt(c.req.query('limit') || '50', 10) || 50));
+  const sectionFilter = (c.req.query('sectionId') || '').trim();
+  const searchQuery = (c.req.query('q') || '').trim();
+  const offset = (page - 1) * limit;
+
+  const whereParts = ['exam_id = ?', 'is_active = 1'];
+  const bindValues: Array<string | number> = [examId];
+  if (sectionFilter) {
+    whereParts.push('section_id = ?');
+    bindValues.push(sectionFilter);
+  }
+  if (searchQuery) {
+    whereParts.push('(prompt LIKE ? OR competency_tag LIKE ? OR sub_skill_tag LIKE ?)');
+    const likePattern = `%${searchQuery}%`;
+    bindValues.push(likePattern, likePattern, likePattern);
+  }
+  const whereClause = whereParts.join(' AND ');
+
+  const [sectionsRes, countRow, questionsRes] = await Promise.all([
     c.env.DB.prepare(
       `SELECT id, title, competency_key, section_type, duration_seconds, study_seconds, sort_order
        FROM exam_sections WHERE exam_id = ? ORDER BY sort_order ASC`
     )
       .bind(examId)
       .all(),
+    c.env.DB.prepare(`SELECT COUNT(*) AS total FROM questions WHERE ${whereClause}`)
+      .bind(...bindValues)
+      .first<{ total: number }>(),
     c.env.DB.prepare(
       `SELECT id, section_id, question_type, competency_tag, sub_skill_tag, prompt,
               options_json, correct_answer, explanation, distractor_rationales_json,
               difficulty, target_seconds, sort_order, is_active
-       FROM questions WHERE exam_id = ? AND is_active = 1 ORDER BY sort_order ASC`
+       FROM questions
+       WHERE ${whereClause}
+       ORDER BY sort_order ASC
+       LIMIT ? OFFSET ?`
     )
-      .bind(examId)
+      .bind(...bindValues, limit, offset)
       .all(),
   ]);
 
+  const total = countRow?.total ?? 0;
+
   return c.json({
     sections: sectionsRes.results,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
     questions: questionsRes.results.map((q) => ({
       ...q,
       options: JSON.parse(String(q.options_json || '[]')),

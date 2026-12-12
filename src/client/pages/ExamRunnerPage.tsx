@@ -45,6 +45,9 @@ export function ExamRunnerPage() {
   const [mode, setMode] = useState<'exam' | 'practice' | 'weak_drill'>(
     urlMode === 'practice' || urlMode === 'weak_drill' ? urlMode : 'exam'
   );
+  const [sessionSize, setSessionSize] = useState<'official' | 'sprint'>(
+    urlMode === 'practice' ? 'sprint' : 'official'
+  );
   const [selectedSectionId, setSelectedSectionId] = useState<string>('');
   const [autoAdvanceSec, setAutoAdvanceSec] = useState<number | null>(null);
   const [negMarking, setNegMarking] = useState<boolean>(true);
@@ -58,6 +61,7 @@ export function ExamRunnerPage() {
     setSelectedSectionId('');
     if (urlMode === 'practice' || urlMode === 'weak_drill' || urlMode === 'exam') {
       setMode(urlMode);
+      setSessionSize(urlMode === 'practice' ? 'sprint' : 'official');
     }
   }, [slug, urlMode, resumeAttemptId]);
 
@@ -114,6 +118,7 @@ export function ExamRunnerPage() {
         body: {
           examSlug: slug,
           mode,
+          sessionSize,
           sectionId: mode !== 'weak_drill' && selectedSectionId ? selectedSectionId : null,
           autoAdvanceSeconds: autoAdvanceSec,
           negativeMarkingEnabled: negMarking,
@@ -256,7 +261,11 @@ export function ExamRunnerPage() {
                   <button
                     key={m.id}
                     type="button"
-                    onClick={() => setMode(m.id)}
+                    onClick={() => {
+                      setMode(m.id);
+                      if (m.id === 'exam') setSessionSize('official');
+                      if (m.id === 'practice') setSessionSize('sprint');
+                    }}
                     className={`p-4 rounded-md border text-left transition-colors duration-100 cursor-pointer ${
                       mode === m.id
                         ? 'border-[#0C192C] bg-[#0C192C] text-white'
@@ -272,31 +281,83 @@ export function ExamRunnerPage() {
               </div>
             </div>
 
-            {/* 2. Single-Competency Targeted Section Scope */}
-            {mode !== 'weak_drill' && sections.length > 1 && (
-              <div className="space-y-2">
-                <label
-                  htmlFor="section-scope"
-                  className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600"
-                >
-                  <Layers className="w-3.5 h-3.5 text-[#0C192C]" />
-                  2. Exam Scope (Full Simulation or Single Competency Drill)
-                </label>
-                <select
-                  id="section-scope"
-                  value={selectedSectionId}
-                  onChange={(e) => setSelectedSectionId(e.target.value)}
-                  className="w-full rounded-md border border-[#0C192C]/20 bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-medium text-[#0C192C]"
-                >
-                  <option value="">
-                    Full Multi-Section Exam ({sections.reduce((a, s) => a + s.questionCount, 0)} calibrated questions)
-                  </option>
-                  {sections.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      Targeted Drill: {s.title} ({s.questionCount} Qs)
-                    </option>
-                  ))}
-                </select>
+            {/* 2. Session Length + Single-Competency Scope */}
+            {mode !== 'weak_drill' && (
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600">
+                      2. Session Length (Unseen-First Shuffle from {exam.seededQuestionCount.toLocaleString()}-Q Bank)
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setSessionSize('official')}
+                      className={`p-3.5 rounded-md border text-left cursor-pointer transition-colors ${
+                        sessionSize === 'official'
+                          ? 'border-[#0C192C] bg-[#0C192C] text-white'
+                          : 'border-[#0C192C]/14 bg-[#F7F6F2] hover:border-[#0C192C]/35 text-[#0C192C]'
+                      }`}
+                    >
+                      <span className="text-sm font-semibold block">
+                        Official Full-Length Mock ({exam.officialQuestionCount} Qs · {exam.officialDurationMinutes} min)
+                      </span>
+                      <span
+                        className={`text-xs mt-0.5 block ${
+                          sessionSize === 'official' ? 'text-slate-300' : 'text-slate-600'
+                        }`}
+                      >
+                        Stratified across every official competency with a fresh unseen draw.
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSessionSize('sprint')}
+                      className={`p-3.5 rounded-md border text-left cursor-pointer transition-colors ${
+                        sessionSize === 'sprint'
+                          ? 'border-[#0C192C] bg-[#0C192C] text-white'
+                          : 'border-[#0C192C]/14 bg-[#F7F6F2] hover:border-[#0C192C]/35 text-[#0C192C]'
+                      }`}
+                    >
+                      <span className="text-sm font-semibold block">Quick Focused Sprint (20–25 Qs)</span>
+                      <span
+                        className={`text-xs mt-0.5 block ${
+                          sessionSize === 'sprint' ? 'text-slate-300' : 'text-slate-600'
+                        }`}
+                      >
+                        Fast 15-minute training set drawing fresh unseen items &amp; 1 memory exhibit.
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {sections.length > 1 && (
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="section-scope"
+                      className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-600"
+                    >
+                      <Layers className="w-3.5 h-3.5 text-[#0C192C]" />
+                      3. Competency Scope (Full Exam or Single-Section Drill)
+                    </label>
+                    <select
+                      id="section-scope"
+                      value={selectedSectionId}
+                      onChange={(e) => setSelectedSectionId(e.target.value)}
+                      className="w-full rounded-md border border-[#0C192C]/20 bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-medium text-[#0C192C]"
+                    >
+                      <option value="">
+                        All Sections Combined ({exam.seededQuestionCount.toLocaleString()} total questions in bank)
+                      </option>
+                      {sections.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          Targeted Drill: {s.title} ({s.questionCount} in pool)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
             )}
 

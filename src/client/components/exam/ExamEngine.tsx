@@ -707,7 +707,9 @@ export function ExamEngine({
             </div>
           </div>
 
-          {currentSection.stimulus.kind === 'mugshot_lineup' && <RcmpSuspectLineupSvg />}
+          {currentSection.stimulus.kind === 'mugshot_lineup' && (
+            <RcmpSuspectLineupSvg stimulus={currentSection.stimulus} />
+          )}
 
           {currentSection.stimulus.kind === 'study_booklet' && currentSection.stimulus.cards && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -759,6 +761,10 @@ export function ExamEngine({
                 sceneKey={currentSection.stimulus.frames[phase.frameIdx].sceneKey}
                 timestamp={currentSection.stimulus.frames[phase.frameIdx].timestamp}
                 caption={currentSection.stimulus.frames[phase.frameIdx].caption}
+                cameraLabel={currentSection.stimulus.frames[phase.frameIdx].cameraLabel}
+                badgeText={currentSection.stimulus.frames[phase.frameIdx].badgeText}
+                accentColor={currentSection.stimulus.frames[phase.frameIdx].accentColor}
+                detailChips={currentSection.stimulus.frames[phase.frameIdx].detailChips}
               />
             </div>
           )}

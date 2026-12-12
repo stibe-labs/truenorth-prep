@@ -55,17 +55,49 @@ export interface ExamSummaryDTO {
   accessExpiresAt?: string | null;
 }
 
+export interface SuspectCardVisual {
+  number: number;
+  name: string;
+  height: string;
+  hairColor: string;
+  skinTone: string;
+  hatColor?: string | null;
+  glasses?: boolean;
+  beard?: boolean;
+  scarSide?: 'left' | 'right' | null;
+  jacketColor: string;
+  jacketLabel: string;
+  markLabel: string;
+  notes: string[];
+}
+
+export interface VehicleBoloVisual {
+  colorHex: string;
+  bodyLabel: string;
+  plateProvince: string;
+  plateNumber: string;
+  lastSeen: string;
+}
+
 export interface MemoryStimulus {
+  id?: string;
   kind: 'mugshot_lineup' | 'crime_scene' | 'police_bulletin' | 'study_booklet' | 'play_once_storyboard';
   title: string;
   subtitle?: string;
+  caseNumber?: string;
   cymbalsHint?: string;
   sceneKey?: string;
+  suspects?: SuspectCardVisual[];
+  vehicle?: VehicleBoloVisual;
   frames?: Array<{
     timestamp: string;
     caption: string;
     sceneKey: string;
     durationSec: number;
+    cameraLabel?: string;
+    badgeText?: string;
+    accentColor?: string;
+    detailChips?: string[];
   }>;
   cards?: Array<{
     heading: string;
@@ -75,15 +107,47 @@ export interface MemoryStimulus {
   bodyParagraphs?: string[];
 }
 
+export interface DynamicStreetGridSpec {
+  avenues: Array<{ name: string; dir: 'two-way' | 'east' | 'west' }>; // Top (0) -> Bottom (1 or 2)
+  streets: Array<{ name: string; dir: 'two-way' | 'north' | 'south' }>; // Left (0) -> Right (1 or 2)
+  landmarks: Array<{
+    name: string;
+    sublabel: string;
+    col: number; // 0..streets.length (block slot left-to-right)
+    row: number; // 0..avenues.length (block slot top-to-bottom)
+    tone: 'blue' | 'red' | 'amber' | 'green' | 'navy';
+  }>;
+  startMarker?: {
+    streetIdx: number;
+    avenueIdx: number;
+    facing: 'N' | 'S' | 'E' | 'W';
+    label?: string;
+  };
+}
+
+export interface DynamicCubeNetSpec {
+  // Cross net: top(0), left(1), center(2), right(3), bottom(4), tail(5)
+  // Opposites: 0<->4, 1<->3, 2<->5
+  faces: Array<{ sym: string; highlight?: boolean }>;
+}
+
+export interface DynamicRotationSpec {
+  shape: 'L' | 'F' | 'P' | 'Z' | 'T';
+  options: Array<{ label: string; rot: number; flip: boolean }>;
+}
+
 export interface QuestionVisualData {
   kind: 'street_map' | 'manifest_table' | 'spatial_rotation' | 'passage_edit' | 'witness_summary';
   mapKey?: string;
+  streetGrid?: DynamicStreetGridSpec;
   title?: string;
   headers?: string[];
   rows?: string[][];
   rules?: string[];
   passageText?: string;
   spatialKey?: string;
+  cubeNet?: DynamicCubeNetSpec;
+  rotation2d?: DynamicRotationSpec;
   keyFactsChecklist?: string[];
 }
 
@@ -96,6 +160,7 @@ export interface QuestionOption {
 export interface PublicQuestionDTO {
   id: string;
   sectionId: string;
+  exhibitId?: string | null;
   questionType: QuestionType;
   competencyTag: string;
   subSkillTag: string;
@@ -118,6 +183,7 @@ export interface PublicSectionDTO {
   delaySeconds: number;
   perQuestionSeconds: number | null;
   stimulus: MemoryStimulus | null;
+  exhibits?: MemoryStimulus[];
   sortOrder: number;
   questions: PublicQuestionDTO[];
 }
