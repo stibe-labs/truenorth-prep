@@ -1167,7 +1167,7 @@ export function ExamEngine({
                 })}
               </div>
               <div className="hidden md:block text-[11px] text-slate-500 pt-1 leading-relaxed">
-                Keys <kbd className="px-1 bg-slate-100 rounded">A–D</kbd> / <kbd className="px-1 bg-slate-100 rounded">Y/N</kbd> · <kbd className="px-1 bg-slate-100 rounded">F</kbd> Flag · <kbd className="px-1 bg-slate-100 rounded">Enter</kbd> Next
+                Keys <kbd className="px-1 bg-slate-100 rounded">A–E</kbd> / <kbd className="px-1 bg-slate-100 rounded">Y/N</kbd> · <kbd className="px-1 bg-slate-100 rounded">F</kbd> Flag · <kbd className="px-1 bg-slate-100 rounded">Enter</kbd> Next
               </div>
             </div>
 

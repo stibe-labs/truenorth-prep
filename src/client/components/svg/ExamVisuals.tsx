@@ -3,8 +3,10 @@ import type {
   DynamicCubeNetSpec,
   DynamicRotationSpec,
   DynamicStreetGridSpec,
+  InboxMessageSpec,
   MemoryStimulus,
   QuestionVisualData,
+  VisualSpotDiffSpec,
 } from '../../../shared/types';
 
 const LANDMARK_TONES = {
@@ -928,9 +930,258 @@ export function EthosCrimeFrameSvg({
   );
 }
 
-/** Interactive Question Visual Renderer (Maps, CBSA Cargo Tables, Spatial Nets, Witness Statements, Passages) */
+/** Official CBSA OTEE Visual Spot-the-Difference Renderer (Reference vs 4 Lettered Pictures A–D) */
+function VisualSpotDiffSvg({ spec, title }: { spec: VisualSpotDiffSpec; title?: string }) {
+  const cornerCoords = {
+    tl: { x: 22, y: 22 },
+    tr: { x: 118, y: 22 },
+    bl: { x: 22, y: 98 },
+    br: { x: 118, y: 98 },
+  } as const;
+  const altCornerMap = { tl: 'tr', tr: 'br', br: 'bl', bl: 'tl' } as const;
+
+  const renderGraphic = (flaw: VisualSpotDiffSpec['cards'][number]['flaw'], label: string) => {
+    const primary = flaw === 'swapped_accent' ? spec.accentColor : spec.primaryColor;
+    const accent = flaw === 'swapped_accent' ? spec.primaryColor : spec.accentColor;
+    const needle = flaw === 'flipped_needle' ? (spec.needleAngle + 180) % 360 : spec.needleAngle;
+    const bars = flaw === 'missing_bar' ? Math.max(1, spec.barCount - 1) : spec.barCount;
+    const dotKey = flaw === 'wrong_dot_corner' ? altCornerMap[spec.dotCorner] : spec.dotCorner;
+    const dotPt = cornerCoords[dotKey];
+    const showInnerRing = flaw !== 'missing_ring';
+    const code =
+      flaw === 'altered_code'
+        ? spec.codeText.slice(0, -1) + (spec.codeText.endsWith('8') ? '0' : '8')
+        : spec.codeText;
+
+    return (
+      <svg
+        viewBox="0 0 140 120"
+        className="w-full h-28 sm:h-30 rounded-md bg-white border border-slate-200"
+        role="img"
+        aria-label={`${label} inspection graphic`}
+      >
+        <rect x="4" y="4" width="132" height="112" rx="8" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
+
+        {/* Corner beacon dot */}
+        <circle cx={dotPt.x} cy={dotPt.y} r="5.5" fill={accent} />
+
+        {/* Theme Emblem Centerpiece */}
+        {spec.theme === 'passport_seal' && (
+          <g>
+            <circle cx="70" cy="48" r="24" fill="none" stroke={primary} strokeWidth="2.5" />
+            {showInnerRing && (
+              <circle cx="70" cy="48" r="16" fill="none" stroke={primary} strokeWidth="1.4" strokeDasharray="3 2" />
+            )}
+            <g transform={`translate(70, 48) rotate(${needle})`}>
+              <polygon points="0,-13 4,4 -4,4" fill={accent} />
+              <polygon points="0,12 3.5,-2 -3.5,-2" fill={primary} />
+            </g>
+          </g>
+        )}
+
+        {spec.theme === 'cargo_gauge' && (
+          <g>
+            <path d="M40,62 A30,30 0 0,1 100,62" fill="none" stroke={primary} strokeWidth="3.5" strokeLinecap="round" />
+            {showInnerRing && (
+              <path d="M48,62 A22,22 0 0,1 92,62" fill="none" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="4 3" />
+            )}
+            <g transform={`translate(70, 62) rotate(${needle})`}>
+              <line x1="0" y1="0" x2="0" y2="-22" stroke={accent} strokeWidth="3" strokeLinecap="round" />
+              <circle cx="0" cy="0" r="4" fill={primary} />
+            </g>
+          </g>
+        )}
+
+        {spec.theme === 'port_signal' && (
+          <g>
+            <polygon points="70,18 96,46 70,74 44,46" fill="none" stroke={primary} strokeWidth="2.5" />
+            {showInnerRing && <rect x="61" y="37" width="18" height="18" fill="none" stroke={accent} strokeWidth="2" />}
+            <g transform={`translate(70, 46) rotate(${needle})`}>
+              <line x1="-10" y1="0" x2="10" y2="0" stroke={primary} strokeWidth="2.5" />
+              <polygon points="12,0 6,-4 6,4" fill={accent} />
+            </g>
+          </g>
+        )}
+
+        {spec.theme === 'border_badge' && (
+          <g>
+            <path
+              d="M70,18 L92,26 V46 C92,59 83,68 70,73 C57,68 48,59 48,46 V26 Z"
+              fill="none"
+              stroke={primary}
+              strokeWidth="2.5"
+            />
+            {showInnerRing && (
+              <path
+                d="M70,25 L85,30.5 V45 C85,54 79,61 70,65 C61,61 55,54 55,45 V30.5 Z"
+                fill="none"
+                stroke="#94A3B8"
+                strokeWidth="1.3"
+              />
+            )}
+            <g transform={`translate(70, 46) rotate(${needle})`}>
+              <polygon points="0,-11 3.5,3 -3.5,3" fill={accent} />
+              <circle cx="0" cy="3" r="3" fill={primary} />
+            </g>
+          </g>
+        )}
+
+        {spec.theme === 'container_schematic' && (
+          <g>
+            <rect x="40" y="24" width="60" height="44" rx="4" fill="none" stroke={primary} strokeWidth="2.5" />
+            {showInnerRing && <line x1="40" y1="46" x2="100" y2="46" stroke="#94A3B8" strokeWidth="1.5" />}
+            <g transform={`translate(70, 46) rotate(${needle})`}>
+              <polygon points="0,-12 5,4 -5,4" fill={accent} />
+              <rect x="-3" y="4" width="6" height="6" fill={primary} />
+            </g>
+          </g>
+        )}
+
+        {/* Verification Hash Bars (bottom left) */}
+        <g>
+          {Array.from({ length: bars }).map((_, idx) => (
+            <rect
+              key={idx}
+              x={36 + idx * 14}
+              y="84"
+              width="9"
+              height="6"
+              rx="1.5"
+              fill={idx % 2 === 0 ? primary : accent}
+            />
+          ))}
+        </g>
+
+        {/* Micro-code stamp */}
+        <text
+          x="70"
+          y="106"
+          textAnchor="middle"
+          fontSize="10"
+          fontWeight="700"
+          fontFamily="monospace"
+          fill="#0F172A"
+        >
+          {code}
+        </text>
+      </svg>
+    );
+  };
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+          {title || 'Visual Verification — Spot the Non-Identical Picture'}
+        </p>
+        <span className="text-[11px] font-mono text-slate-500">Compare bars, dot corner, ring, dial &amp; code</span>
+      </div>
+
+      {/* Reference Picture */}
+      <div className="max-w-xs mx-auto p-3 rounded-xl bg-slate-100 border-2 border-[#0C192C]/30 text-center space-y-1.5">
+        <span className="inline-block px-2 py-0.5 rounded bg-[#0C192C] text-white font-mono text-[10px] font-bold uppercase tracking-wider">
+          Reference Picture
+        </span>
+        {renderGraphic('none', 'Reference')}
+      </div>
+
+      {/* 4 Lettered Comparison Cards */}
+      <div className="grid grid-cols-2 gap-3">
+        {spec.cards.map((card) => (
+          <div
+            key={card.letter}
+            className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1.5"
+          >
+            <span className="inline-block font-mono text-xs font-extrabold text-[#0C192C]">
+              Picture {card.letter}
+            </span>
+            {renderGraphic(card.flaw, `Picture ${card.letter}`)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Official CBSA OTEE Analytical Thinking Inbox Communication Priority Card */
+function InboxMessageVisual({ msg, title }: { msg: InboxMessageSpec; title?: string }) {
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+      {/* Event Context Banner */}
+      <div className="bg-[#0C192C] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-amber-300 font-bold block">
+            {title || 'CBSA Port Operations — Incoming Communication'}
+          </span>
+          <p className="text-xs sm:text-sm font-semibold text-white mt-0.5">{msg.eventTitle}</p>
+        </div>
+        <span className="font-mono text-[11px] px-2.5 py-1 rounded bg-white/10 border border-white/15 text-slate-100">
+          Event: {msg.eventDateTime}
+        </span>
+      </div>
+
+      {/* Message Envelope */}
+      <div className="p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 text-xs">
+          <div className="space-y-1">
+            <p className="text-slate-700">
+              <strong className="text-slate-900">From:</strong> {msg.from}
+            </p>
+            <p className="text-slate-700">
+              <strong className="text-slate-900">To:</strong> {msg.to}
+            </p>
+            <p className="text-slate-700">
+              <strong className="text-slate-900">Subject:</strong>{' '}
+              <span className="font-semibold text-[#0C192C]">{msg.subject}</span>
+            </p>
+          </div>
+          <div className="text-right space-y-1">
+            <span className="inline-block px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[10px] font-bold uppercase text-slate-700">
+              {msg.channel}
+            </span>
+            <p className="font-mono text-[11px] font-bold text-[#B4232C]">Received: {msg.sentDateTime}</p>
+          </div>
+        </div>
+
+        <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-line">{msg.body}</p>
+
+        {msg.showPriorityGuide !== false && (
+          <div className="mt-3 pt-3 border-t border-slate-200 bg-slate-50 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 px-4 sm:px-5 py-3">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-2">
+              Supervisor Priority Classification Rules (CBSA OTEE Matrix)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-700 leading-snug">
+              <div>
+                <strong className="text-[#B4232C]">Urgent / Important:</strong> Time-sensitive AND critical to security, effectiveness, or government image.
+              </div>
+              <div>
+                <strong className="text-amber-800">Urgent / Not important:</strong> Address ASAP, but NOT critical to event success.
+              </div>
+              <div>
+                <strong className="text-sky-900">Not urgent / Important:</strong> Not immediately time-sensitive, but critical before the event begins.
+              </div>
+              <div>
+                <strong className="text-slate-600">Not urgent / Not important:</strong> Neither time-sensitive nor critical to event success.
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Interactive Question Visual Renderer (Maps, CBSA Cargo Tables, Spot-the-Diff, Inbox Cards, Spatial Nets, Passages) */
 export function QuestionVisualRenderer({ visual }: { visual: QuestionVisualData }) {
   const [checkedRows, setCheckedRows] = useState<Record<number, boolean>>({});
+
+  if (visual.kind === 'visual_spot_diff' && visual.spotDiff) {
+    return <VisualSpotDiffSvg spec={visual.spotDiff} title={visual.title} />;
+  }
+
+  if (visual.kind === 'inbox_message' && visual.inboxMessage) {
+    return <InboxMessageVisual msg={visual.inboxMessage} title={visual.title} />;
+  }
 
   if (visual.kind === 'street_map') {
     return <OntarioStreetMapSvg title={visual.title} streetGrid={visual.streetGrid} />;

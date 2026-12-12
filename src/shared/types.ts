@@ -136,8 +136,48 @@ export interface DynamicRotationSpec {
   options: Array<{ label: string; rot: number; flip: boolean }>;
 }
 
+export interface VisualSpotDiffSpec {
+  theme: 'passport_seal' | 'cargo_gauge' | 'port_signal' | 'border_badge' | 'container_schematic';
+  primaryColor: string;
+  accentColor: string;
+  codeText: string;
+  needleAngle: number; // degrees
+  barCount: number; // 3..5
+  dotCorner: 'tl' | 'tr' | 'bl' | 'br';
+  cards: Array<{
+    letter: 'A' | 'B' | 'C' | 'D';
+    flaw:
+      | 'none'
+      | 'missing_bar'
+      | 'flipped_needle'
+      | 'wrong_dot_corner'
+      | 'swapped_accent'
+      | 'missing_ring'
+      | 'altered_code';
+  }>;
+}
+
+export interface InboxMessageSpec {
+  channel: 'Email' | 'Voicemail' | 'Telephone Call';
+  eventTitle: string;
+  eventDateTime: string;
+  from: string;
+  to: string;
+  sentDateTime: string;
+  subject: string;
+  body: string;
+  showPriorityGuide?: boolean;
+}
+
 export interface QuestionVisualData {
-  kind: 'street_map' | 'manifest_table' | 'spatial_rotation' | 'passage_edit' | 'witness_summary';
+  kind:
+    | 'street_map'
+    | 'manifest_table'
+    | 'spatial_rotation'
+    | 'passage_edit'
+    | 'witness_summary'
+    | 'visual_spot_diff'
+    | 'inbox_message';
   mapKey?: string;
   streetGrid?: DynamicStreetGridSpec;
   title?: string;
@@ -148,6 +188,8 @@ export interface QuestionVisualData {
   spatialKey?: string;
   cubeNet?: DynamicCubeNetSpec;
   rotation2d?: DynamicRotationSpec;
+  spotDiff?: VisualSpotDiffSpec;
+  inboxMessage?: InboxMessageSpec;
   keyFactsChecklist?: string[];
 }
 

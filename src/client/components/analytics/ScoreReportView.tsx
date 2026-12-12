@@ -152,6 +152,32 @@ export function ScoreReportView({
           </div>
         </div>
 
+        {/* Official-Style CBSA OTEE 4-Competency Pass Confirmation Banner */}
+        {analytics.examSlug === 'cbsa-otee' && analytics.passed && analytics.failedCompetencyGates.length === 0 && (
+          <div className="relative mt-5 rounded-md bg-emerald-950/85 border border-emerald-700/80 p-4 flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+            <div className="text-xs sm:text-sm text-emerald-100 space-y-1.5">
+              <p className="font-semibold text-white">
+                CBSA OTEE Competency Pass Standard Met (≥ 60% Achieved in Every Competency)
+              </p>
+              <p>
+                Mirrors the official CBSA Officer Trainee Entrance Exam requirement: you met the 60% minimum pass mark
+                independently across all evaluated competencies:
+              </p>
+              <div className="flex flex-wrap gap-2 pt-0.5">
+                {analytics.competencies.map((c) => (
+                  <span
+                    key={c.competency}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-900/70 border border-emerald-700/70 text-[11px] font-mono text-emerald-200"
+                  >
+                    ✓ {c.competency} ({c.percentage}%)
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Critical CBSA OTEE Independent Competency Gate Warning */}
         {analytics.failedCompetencyGates.length > 0 && (
           <div className="relative mt-5 rounded-md bg-red-950/85 border border-red-700/80 p-4 flex items-start gap-3">
@@ -162,8 +188,9 @@ export function ScoreReportView({
               </p>
               <p className="mt-0.5">
                 You fell below {analytics.competencyMinPct}% in:{' '}
-                <strong>{analytics.failedCompetencyGates.join(', ')}</strong>. On the official exam, failing even one
-                competency results in an overall failure regardless of total average.
+                <strong>{analytics.failedCompetencyGates.join(', ')}</strong>. On the official CBSA OTEE, failing even
+                one competency removes you from the selection process and triggers a mandatory 1-year retest waiting
+                period (early retakes void new results and reset the 1-year clock).
               </p>
             </div>
           </div>
