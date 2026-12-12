@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -19,9 +19,54 @@ const ScoreReportPage = lazy(() => import('./pages/ScoreReportPage').then((m) =>
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 const LegalPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.LegalPage })));
 
+function resetWindowScrollTop() {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
+/**
+ * Deterministic SPA Scroll Manager — guarantees every route click opens at y=0
+ * (never landing on the footer on mobile) while preserving #hash anchor navigation.
+ */
+function ScrollManager() {
+  const { key, pathname, search, hash } = useLocation();
+
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    if (hash) {
+      const targetId = hash.slice(1);
+      let attempts = 0;
+      const tryScroll = () => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (attempts < 12) {
+          attempts += 1;
+          requestAnimationFrame(tryScroll);
+        }
+      };
+      requestAnimationFrame(tryScroll);
+      return;
+    }
+
+    resetWindowScrollTop();
+    // Re-assert top scroll on the next paint frame after lazy chunks & motion wrappers settle (iOS/mobile safety)
+    const rafId = requestAnimationFrame(resetWindowScrollTop);
+    return () => cancelAnimationFrame(rafId);
+  }, [key, pathname, search, hash]);
+
+  return null;
+}
+
 function PageSkeleton() {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-12 space-y-5 animate-pulse" aria-busy="true">
+    <div className="min-h-[85dvh] max-w-5xl mx-auto px-4 py-12 space-y-5 animate-pulse" aria-busy="true">
       <div className="h-10 w-64 rounded-md bg-[#0C192C]/10" />
       <div className="h-56 rounded-lg bg-[#0C192C]/8" />
     </div>
@@ -53,30 +98,33 @@ function AppRoutes() {
   const hideChrome = location.pathname === '/demo' || location.pathname.startsWith('/exam-run/');
 
   return (
-    <Layout hideChrome={hideChrome}>
-      <Suspense fallback={<PageSkeleton />}>
-        <PageTransition routeKey={location.pathname}>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/exams/:slug" element={<ExamDetailPage />} />
-            <Route path="/pricing" element={<PricingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/demo" element={<DemoPage />} />
-            <Route path="/exam-run/:slug" element={<ExamRunnerPage />} />
-            <Route path="/attempts/:id/report" element={<ScoreReportPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-            <Route path="/privacy" element={<LegalPage kind="privacy" />} />
-            <Route path="/terms" element={<LegalPage kind="terms" />} />
-            <Route path="/refund-policy" element={<LegalPage kind="refund" />} />
-            <Route path="/cookies" element={<LegalPage kind="cookies" />} />
-            <Route path="/accessibility" element={<LegalPage kind="accessibility" />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </PageTransition>
-      </Suspense>
-    </Layout>
+    <>
+      <ScrollManager />
+      <Layout hideChrome={hideChrome}>
+        <Suspense fallback={<PageSkeleton />}>
+          <PageTransition routeKey={location.pathname}>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/exams/:slug" element={<ExamDetailPage />} />
+              <Route path="/pricing" element={<PricingPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/demo" element={<DemoPage />} />
+              <Route path="/exam-run/:slug" element={<ExamRunnerPage />} />
+              <Route path="/attempts/:id/report" element={<ScoreReportPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+              <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+              <Route path="/terms" element={<LegalPage kind="terms" />} />
+              <Route path="/refund-policy" element={<LegalPage kind="refund" />} />
+              <Route path="/cookies" element={<LegalPage kind="cookies" />} />
+              <Route path="/accessibility" element={<LegalPage kind="accessibility" />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </PageTransition>
+        </Suspense>
+      </Layout>
+    </>
   );
 }
 

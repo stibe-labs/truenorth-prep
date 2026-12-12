@@ -18,7 +18,7 @@ export function Layout({ children, hideChrome = false }: { children: React.React
 
   useEffect(() => {
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+  }, [location.key, location.pathname, location.hash]);
 
   useEffect(() => {
     try {

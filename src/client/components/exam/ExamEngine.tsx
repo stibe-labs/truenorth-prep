@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { EASE_EDITORIAL, EASE_EXIT } from '../motion/MotionPrimitives';
 import {
@@ -437,6 +437,15 @@ export function ExamEngine({
       onExit();
     }
   }
+
+  // Scroll back to top cleanly whenever phase, section, or question changes (critical for mobile view!)
+  const activePhaseSection = 'sectionIdx' in phase ? phase.sectionIdx : -1;
+  const activePhaseQuestion = phase.kind === 'question_active' ? phase.questionIdx : -1;
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [phase.kind, activePhaseSection, activePhaseQuestion]);
 
   if (phase.kind === 'completed') {
     return (

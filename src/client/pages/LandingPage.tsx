@@ -229,7 +229,7 @@ export function LandingPage() {
       </section>
 
       {/* NATIONAL TESTING CORRIDOR + 5 CANADIAN EXAM EDITIONS */}
-      <section id="exams" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20">
+      <section id="exams" className="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-10">
           <div className="lg:col-span-6 space-y-2">
             <SlideReveal from="left" distance={16}>
