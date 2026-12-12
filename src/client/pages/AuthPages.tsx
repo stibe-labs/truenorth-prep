@@ -30,17 +30,17 @@ function AuthEditorialFrame({
           className="hidden lg:flex lg:col-span-5 relative overflow-hidden bg-[#0C192C] text-white p-9 flex-col justify-between"
         >
           <img
-            src="/images/hero-canada-civic.webp"
-            alt=""
-            width={1600}
-            height={900}
-            className="absolute inset-0 w-full h-full object-cover object-right opacity-50 photo-fade-bottom pointer-events-none select-none"
+            src="/images/student-confident-future.webp"
+            alt="Confident Canadian applicant stepping forward after exam preparation"
+            width={1440}
+            height={810}
+            className="absolute inset-0 w-full h-full object-cover object-[center_20%] opacity-68 pointer-events-none select-none"
           />
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'linear-gradient(175deg, rgba(12,25,44,0.82) 0%, rgba(12,25,44,0.94) 65%, #0C192C 100%)',
+                'linear-gradient(180deg, rgba(12,25,44,0.86) 0%, rgba(12,25,44,0.48) 48%, rgba(12,25,44,0.92) 100%)',
             }}
           />
           <TopographicContourBg tone="dark" className="absolute inset-0 w-full h-full opacity-60" />

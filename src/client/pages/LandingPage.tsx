@@ -44,27 +44,27 @@ export function LandingPage() {
 
   return (
     <div>
-      {/* HERO — Ultra-Clean, Vast-Breathing-Room Editorial Opening (Desktop & Mobile) */}
+      {/* HERO — Focused Canadian Applicant Studying at Dusk + Vast Breathing Room */}
       <section className="relative overflow-hidden bg-[#0C192C] text-white min-h-[86svh] sm:min-h-[90svh] flex flex-col justify-between">
-        {/* Scroll-linked subtle parallax atmospheric Ottawa skyline */}
-        <ParallaxBackdrop intensity={48}>
+        {/* Scroll-linked subtle parallax atmospheric portrait of a focused student studying at blue-hour dusk */}
+        <ParallaxBackdrop intensity={44}>
           <img
-            src="/images/hero-canada-civic.webp"
-            alt=""
+            src="/images/hero-student-focus.webp"
+            alt="Focused Canadian applicant studying for entrance exams at a dusk desk overlooking city lights"
             width={1600}
             height={900}
             fetchPriority="high"
             decoding="async"
-            className="w-full h-full object-cover object-[74%_center] sm:object-right opacity-80 photo-fade-right"
+            className="w-full h-full object-cover object-[70%_20%] sm:object-[right_22%] opacity-88 photo-fade-right"
           />
         </ParallaxBackdrop>
 
-        {/* Directional atmospheric dissolve — leaves right skyline luminous while guaranteeing crisp text contrast */}
+        {/* Directional atmospheric dissolve — keeps student portrait sharp on right while guaranteeing crisp text contrast */}
         <div
           className="absolute inset-0 pointer-events-none select-none"
           style={{
             background:
-              'linear-gradient(100deg, #0C192C 0%, rgba(12,25,44,0.92) 34%, rgba(12,25,44,0.46) 64%, rgba(12,25,44,0.18) 100%)',
+              'linear-gradient(100deg, #0C192C 0%, rgba(12,25,44,0.92) 34%, rgba(12,25,44,0.44) 60%, rgba(12,25,44,0.12) 100%)',
           }}
         />
         <div
@@ -168,6 +168,23 @@ export function LandingPage() {
                   <span className="font-display text-2xl font-medium text-[#0C192C] block">6 Layers</span>
                   <span className="text-xs text-slate-500">Score &amp; FSRS Report</span>
                 </div>
+              </div>
+
+              {/* Subtle Editorial Student Focus Vignette */}
+              <div className="pt-2 flex items-center gap-4">
+                <img
+                  src="/images/student-timed-sprint.webp"
+                  alt="Candidate focused on timed practice drills on her laptop"
+                  width={1000}
+                  height={750}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-20 h-16 rounded-md object-cover object-top border border-[#0C192C]/12 shrink-0"
+                />
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Built for real test-day composure: train your pacing, reading accuracy, and locked observation recall
+                  from home on any laptop or mobile browser.
+                </p>
               </div>
             </SlideReveal>
 
@@ -304,6 +321,136 @@ export function LandingPage() {
         )}
       </section>
 
+      {/* HUMAN EDITORIAL STORY — Why First-Attempt Preparation Matters */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <div className="max-w-2xl space-y-2 mb-10">
+          <SlideReveal from="left" distance={16}>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#B4232C]">
+              Why Calibrated Preparation Matters
+            </p>
+          </SlideReveal>
+          <MaskReveal delay={0.06}>
+            <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-[#0C192C]">
+              Built for the moment your passing result appears.
+            </h2>
+          </MaskReveal>
+          <SlideReveal from="bottom" distance={12} delay={0.12}>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Canadian law enforcement and border entrance tests rarely fail applicants for lack of intelligence — they
+              eliminate unprepared candidates through strict clocks, negative marking, and locked memory windows.
+            </p>
+          </SlideReveal>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Flagship Human Photo — Radiant Graduate Passing Result */}
+          <SlideReveal from="left" distance={24} className="lg:col-span-7 flex">
+            <article className="civic-card editorial-card-hover rounded-lg overflow-hidden w-full flex flex-col justify-between group">
+              <div className="relative flex-1 min-h-[280px] sm:min-h-[360px] overflow-hidden bg-[#0C192C]">
+                <img
+                  src="/images/student-pass-celebration.webp"
+                  alt="Smiling young Canadian woman celebrating passing her career entrance exam at a sunlit oak desk"
+                  width={1440}
+                  height={810}
+                  loading="lazy"
+                  decoding="async"
+                  className="editorial-photo-zoom w-full h-full object-cover object-[center_22%]"
+                />
+                <div
+                  className="absolute inset-x-0 bottom-0 h-28 pointer-events-none"
+                  style={{
+                    background: 'linear-gradient(to top, #FFFFFF 0%, rgba(255,255,255,0.6) 42%, transparent 100%)',
+                  }}
+                />
+              </div>
+              <div className="px-6 sm:px-8 pt-2 pb-7 space-y-2">
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#B4232C]">
+                  01 · Pass On Your First Sitting
+                </span>
+                <h3 className="font-display text-2xl sm:text-[26px] font-medium text-[#0C192C] leading-snug">
+                  Avoid the 10-month OACP wait and 365-day CBSA ban.
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  One failed competency can defer an entire recruitment cycle by a year. Practicing under real exam
+                  timing lets you verify your readiness across every competency gate before test day arrives.
+                </p>
+              </div>
+            </article>
+          </SlideReveal>
+
+          {/* Stacked Right Pair — Collaborative Study & Confident Future */}
+          <div className="lg:col-span-5 flex flex-col gap-6">
+            <SlideReveal from="right" distance={24} delay={0.08} className="flex-1 flex">
+              <article className="civic-card editorial-card-hover rounded-lg overflow-hidden w-full flex flex-col justify-between group">
+                <div className="relative h-48 sm:h-52 overflow-hidden bg-[#0C192C]">
+                  <img
+                    src="/images/students-collaborating-study.webp"
+                    alt="Two Canadian applicants studying practice notebooks and laptops together in a sunlit limestone library"
+                    width={1440}
+                    height={810}
+                    loading="lazy"
+                    decoding="async"
+                    className="editorial-photo-zoom w-full h-full object-cover object-[center_22%]"
+                  />
+                  <div
+                    className="absolute inset-x-0 bottom-0 h-20 pointer-events-none"
+                    style={{
+                      background: 'linear-gradient(to top, #FFFFFF 0%, rgba(255,255,255,0.55) 45%, transparent 100%)',
+                    }}
+                  />
+                </div>
+                <div className="px-6 pt-1 pb-6 space-y-1.5">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#B4232C]">
+                    02 · Disciplined Daily Drills
+                  </span>
+                  <h3 className="font-display text-xl font-medium text-[#0C192C]">
+                    Turn speed pressure into calm routine.
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Rehearse 28-second spelling sprints, cargo manifest screening, and locked visual recall until every
+                    question type feels familiar.
+                  </p>
+                </div>
+              </article>
+            </SlideReveal>
+
+            <SlideReveal from="right" distance={24} delay={0.16} className="flex-1 flex">
+              <article className="civic-card editorial-card-hover rounded-lg overflow-hidden w-full flex flex-col justify-between group">
+                <div className="relative h-48 sm:h-52 overflow-hidden bg-[#0C192C]">
+                  <img
+                    src="/images/student-confident-future.webp"
+                    alt="Confident smiling Canadian woman walking along a sunlit civic limestone walkway carrying a leather portfolio"
+                    width={1440}
+                    height={810}
+                    loading="lazy"
+                    decoding="async"
+                    className="editorial-photo-zoom w-full h-full object-cover object-[center_18%]"
+                  />
+                  <div
+                    className="absolute inset-x-0 bottom-0 h-20 pointer-events-none"
+                    style={{
+                      background: 'linear-gradient(to top, #FFFFFF 0%, rgba(255,255,255,0.55) 45%, transparent 100%)',
+                    }}
+                  />
+                </div>
+                <div className="px-6 pt-1 pb-6 space-y-1.5">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#B4232C]">
+                    03 · Step Forward Prepared
+                  </span>
+                  <h3 className="font-display text-xl font-medium text-[#0C192C]">
+                    Walk into test day with measurable proof.
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Track readiness trends, review distractor rationales, and close weak spots with automated FSRS
+                    spaced-repetition drills.
+                  </p>
+                </div>
+              </article>
+            </SlideReveal>
+          </div>
+        </div>
+      </section>
+
       {/* PRECISION SIMULATOR MECHANICS — Alternating Directional Slide + Live Animated SVG Schematics */}
       <section className="relative overflow-hidden bg-[#EFEDE6]/70 border-y border-[#0C192C]/10 py-20">
         <TopographicContourBg tone="light" className="absolute inset-0 w-full h-full opacity-90" />
@@ -404,26 +551,26 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* CLOSING INVITATION — Scroll-Parallax Northern Study Desk Editorial Photography */}
+      {/* CLOSING INVITATION — Scroll-Parallax Relaxed Graduate Editorial Photography */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
         <SlideReveal from="bottom" distance={28}>
           <div className="relative overflow-hidden civic-card rounded-lg">
-            <ParallaxBackdrop intensity={28}>
+            <ParallaxBackdrop intensity={24}>
               <img
-                src="/images/study-briefing-desk.webp"
-                alt=""
+                src="/images/student-relaxed-graduate.webp"
+                alt="Happy Canadian candidate relaxing with coffee beside her study binder and laptop after exam prep"
                 width={1440}
                 height={810}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover object-right opacity-85 photo-fade-right"
+                className="w-full h-full object-cover object-[72%_25%] sm:object-[right_22%] opacity-90 photo-fade-right"
               />
             </ParallaxBackdrop>
             <div
               className="absolute inset-0 pointer-events-none select-none"
               style={{
                 background:
-                  'linear-gradient(92deg, #FFFFFF 0%, rgba(255,255,255,0.96) 44%, rgba(255,255,255,0.58) 76%, rgba(255,255,255,0.22) 100%)',
+                  'linear-gradient(92deg, #FFFFFF 0%, rgba(255,255,255,0.97) 42%, rgba(255,255,255,0.56) 68%, rgba(255,255,255,0.08) 100%)',
               }}
             />
 

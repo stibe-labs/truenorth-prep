@@ -103,22 +103,22 @@ export function PricingPage() {
 
   return (
     <div>
-      {/* Softly Faded Editorial Header Strip with Scroll-Parallax Study Desk Photo */}
+      {/* Softly Faded Editorial Header Strip with Happy Graduate Photography */}
       <section className="relative overflow-hidden border-b border-[#0C192C]/10 bg-[#F7F6F2]">
-        <ParallaxBackdrop intensity={26}>
+        <ParallaxBackdrop intensity={24}>
           <img
-            src="/images/study-briefing-desk.webp"
+            src="/images/student-relaxed-graduate.webp"
             alt=""
             width={1440}
             height={810}
-            className="w-full h-full object-cover object-right opacity-55 photo-fade-right"
+            className="w-full h-full object-cover object-[right_22%] opacity-70 photo-fade-right"
           />
         </ParallaxBackdrop>
         <div
           className="absolute inset-0 pointer-events-none select-none"
           style={{
             background:
-              'linear-gradient(96deg, #F7F6F2 0%, rgba(247,246,242,0.96) 46%, rgba(247,246,242,0.58) 78%, rgba(247,246,242,0.3) 100%)',
+              'linear-gradient(96deg, #F7F6F2 0%, rgba(247,246,242,0.96) 45%, rgba(247,246,242,0.54) 72%, rgba(247,246,242,0.16) 100%)',
           }}
         />
         <TopographicContourBg tone="light" className="absolute inset-0 w-full h-full opacity-75" />

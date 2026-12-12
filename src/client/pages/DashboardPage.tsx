@@ -133,22 +133,22 @@ export function DashboardPage() {
 
   return (
     <div>
-      {/* Calm Architectural Portal Header with Parallax Study Desk Background */}
+      {/* Calm Architectural Portal Header with Radiant Student Success Photo */}
       <section className="relative overflow-hidden border-b border-[#0C192C]/10 bg-[#F7F6F2]">
-        <ParallaxBackdrop intensity={24}>
+        <ParallaxBackdrop intensity={22}>
           <img
-            src="/images/study-briefing-desk.webp"
+            src="/images/student-pass-celebration.webp"
             alt=""
             width={1440}
             height={810}
-            className="w-full h-full object-cover object-right opacity-45 photo-fade-right"
+            className="w-full h-full object-cover object-[right_24%] opacity-48 photo-fade-right"
           />
         </ParallaxBackdrop>
         <div
           className="absolute inset-0 pointer-events-none select-none"
           style={{
             background:
-              'linear-gradient(96deg, #F7F6F2 0%, rgba(247,246,242,0.96) 50%, rgba(247,246,242,0.62) 82%, rgba(247,246,242,0.35) 100%)',
+              'linear-gradient(96deg, #F7F6F2 0%, rgba(247,246,242,0.96) 48%, rgba(247,246,242,0.58) 76%, rgba(247,246,242,0.22) 100%)',
           }}
         />
         <TopographicContourBg tone="light" className="absolute inset-0 w-full h-full opacity-60" />
