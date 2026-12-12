@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local Cloudflare Workers development (NEVER commit .dev.vars!)
+JWT_SECRET=dev-only-replace-with-64-char-random-secret-for-local-testing-2026
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+TURNSTILE_SECRET=
+TURNSTILE_HOSTNAMES=localhost,127.0.0.1
