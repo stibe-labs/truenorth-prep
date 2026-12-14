@@ -4,6 +4,14 @@
 //  2) Analytical Thinking: 4-Quadrant Eisenhower Matrix Email/Voicemail Inbox Triage + Date-Shift Pairs + Port Analysis
 //  3) Client Service Orientation: 5-Option MOST Effective & LEAST Effective Inter-Unit & Traveller SJTs
 //  4) Writing Skills: Scrambled Sentence Unscrambling + Positional Letter Codes, 5-Word Synonym Pairs, Plain-Language Editing
+import {
+  generateBarChartQuestions,
+  generateClassificationOddOneOut,
+  generateCulturalDiversityQuestions,
+  generateMustBeFalseQuestions,
+  generateNumberLetterPatterns,
+  generatePureLetterPatterns,
+} from './general-blueprint-fill.mjs';
 import { generateGrammarEditingQuestions } from './lexicon-and-grammar.mjs';
 import { generateCbsaAnalyticalAndClientQuestions } from './scenarios-sjt.mjs';
 import { generateCrispClientService125, generateUserReasoning100 } from './user-reasoning-100.mjs';
@@ -1112,21 +1120,47 @@ function generate5WordSynonymPairs(count, startOrder, rng, tracker) {
  */
 export function generateAllOfficialCbsaQuestions(rng, tracker) {
   // Competency 1: Reasoning Skills (246 new + 4 legacy = 250)
-  //  100 Exact User-Provided Crisp Rule/Deduction/Time Qs + 50 6-Code Identity Lists + 50 Visual Spot-the-Diff SVGs + 46 Number Sequences
+  //  100 Exact User Reasoning + 40 Identity Lists + 40 Spot-the-Diff SVGs + 26 Number Seq + 20 Pure Letter + 20 Letter+Number
   const user100 = generateUserReasoning100(100, rng, tracker);
-  const idLists = generateIdentityCodeLists(50, 210, rng, tracker);
-  const spotDiffs = generateSpotTheDifferenceSvgs(50, 270, rng, tracker);
-  const numSeqs = generateNumberSequences(46, 330, rng, tracker);
+  const idLists = generateIdentityCodeLists(40, 210, rng, tracker);
+  const spotDiffs = generateSpotTheDifferenceSvgs(40, 260, rng, tracker);
+  const numSeqs = generateNumberSequences(26, 310, rng, tracker);
+  const letterSeqs = generatePureLetterPatterns(20, 345, rng, tracker);
+  const numLetterSeqs = generateNumberLetterPatterns(20, 370, rng, tracker);
 
   // Competency 2: Analytical Thinking (246 new + 4 legacy = 250)
-  //  150 Official 4-Quadrant Inbox Priority Matrix + 96 Crisp Port/Operational Analysis Scenarios
-  const inboxPriority = generateInboxPriorityQuestions(150, 400, rng, tracker);
-  const { analytical: portAnalysis } = generateCbsaAnalyticalAndClientQuestions(96, 0, 560, 700, rng, tracker);
+  //  120 Inbox Priority Matrix + 66 Port Analysis + 24 Must Be False + 24 Classification + 12 Bar Chart SVGs
+  const inboxPriority = generateInboxPriorityQuestions(120, 400, rng, tracker);
+  const { analytical: portAnalysis } = generateCbsaAnalyticalAndClientQuestions(66, 0, 530, 700, rng, tracker);
+  const mustBeFalse = generateMustBeFalseQuestions(24, 610, rng, tracker);
+  const classification = generateClassificationOddOneOut(24, 640, rng, tracker);
+  const barCharts = generateBarChartQuestions({
+    examId: 'exam_cbsa_otee',
+    sectionId: 'sec_cbsa_analytical',
+    competencyTag: 'Analytical Thinking',
+    prefix: 'q_cbsa_cht',
+    count: 12,
+    startOrder: 670,
+    rng,
+    tracker,
+    offset: 0,
+  });
 
   // Competency 3: Client Service Orientation (246 new + 4 legacy = 250)
-  //  125 Crisp Direct Client Service Scenarios + 121 Official 5-Option MOST/LEAST Workplace SJTs
+  //  125 Crisp Direct Client Service + 105 Official 5-Option MOST/LEAST + 16 Religious/Cultural Diversity Scenarios
   const crispClient = generateCrispClientService125(125, 700, rng, tracker);
-  const clientService5 = generateClientService5OptionPairs(121, 840, rng, tracker);
+  const clientService5 = generateClientService5OptionPairs(105, 840, rng, tracker);
+  const cbsaDiversity = generateCulturalDiversityQuestions({
+    examId: 'exam_cbsa_otee',
+    sectionId: 'sec_cbsa_client',
+    competencyTag: 'Client Service Orientation',
+    prefix: 'q_cbsa_div',
+    count: 16,
+    startOrder: 960,
+    rng,
+    tracker,
+    offset: 0,
+  });
 
   // Competency 4: Writing Skills (246 new + 4 legacy = 250)
   //  90 Scrambled Sentences + Letter Codes + 80 5-Word Synonym Pairs + 76 Crisp Plain-Language Editing
@@ -1149,10 +1183,16 @@ export function generateAllOfficialCbsaQuestions(rng, tracker) {
     ...idLists,
     ...spotDiffs,
     ...numSeqs,
+    ...letterSeqs,
+    ...numLetterSeqs,
     ...inboxPriority,
     ...portAnalysis,
+    ...mustBeFalse,
+    ...classification,
+    ...barCharts,
     ...crispClient,
     ...clientService5,
+    ...cbsaDiversity,
     ...scrambled,
     ...synPairs,
     ...plainEditing,

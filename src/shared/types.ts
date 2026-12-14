@@ -184,6 +184,25 @@ export interface CollisionDiagramSpec {
   options: CollisionDiagramOption[];
 }
 
+export interface DataChartSpec {
+  subtitle?: string;
+  yAxisLabel: string;
+  unit?: string;
+  bars: Array<{ label: string; value: number; color?: string }>;
+}
+
+export interface CoordGridSpec {
+  cols: string[]; // e.g., ['A', 'B', 'C', 'D', 'E']
+  rows: number[]; // e.g., [1, 2, 3, 4, 5]
+  markers: Array<{
+    col: number; // 0..4
+    row: number; // 0..4
+    label: string;
+    tone: 'navy' | 'red' | 'green' | 'amber' | 'blue';
+  }>;
+  startCell?: { col: number; row: number; label?: string };
+}
+
 export interface QuestionVisualData {
   kind:
     | 'street_map'
@@ -193,7 +212,9 @@ export interface QuestionVisualData {
     | 'witness_summary'
     | 'visual_spot_diff'
     | 'inbox_message'
-    | 'collision_diagram';
+    | 'collision_diagram'
+    | 'data_chart'
+    | 'coord_grid';
   mapKey?: string;
   streetGrid?: DynamicStreetGridSpec;
   title?: string;
@@ -207,6 +228,8 @@ export interface QuestionVisualData {
   spotDiff?: VisualSpotDiffSpec;
   inboxMessage?: InboxMessageSpec;
   collisionDiagram?: CollisionDiagramSpec;
+  dataChart?: DataChartSpec;
+  coordGrid?: CoordGridSpec;
   keyFactsChecklist?: string[];
 }
 

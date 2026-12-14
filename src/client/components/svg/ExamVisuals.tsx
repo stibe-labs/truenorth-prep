@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type {
   CollisionDiagramSpec,
+  CoordGridSpec,
+  DataChartSpec,
   DynamicCubeNetSpec,
   DynamicRotationSpec,
   DynamicStreetGridSpec,
@@ -1282,9 +1284,210 @@ function CollisionDiagramSvg({ spec, title }: { spec: CollisionDiagramSpec; titl
   );
 }
 
-/** Interactive Question Visual Renderer (Maps, CBSA Cargo Tables, Spot-the-Diff, Inbox Cards, Collision Diagrams, Spatial Nets) */
+/** Simple Operational Bar Chart SVG (Section 3 & Section 7 Data Interpretation) */
+function DataChartSvg({ spec, title }: { spec: DataChartSpec; title?: string }) {
+  const maxVal = Math.max(...spec.bars.map((b) => b.value), 10);
+  const niceMax = Math.ceil(maxVal / 10) * 10;
+  const chartW = 460;
+  const chartH = 220;
+  const padL = 52;
+  const padR = 20;
+  const padT = 24;
+  const padB = 42;
+  const plotW = chartW - padL - padR;
+  const plotH = chartH - padT - padB;
+  const barGap = 16;
+  const barW = Math.min(54, (plotW - barGap * (spec.bars.length + 1)) / Math.max(1, spec.bars.length));
+  const palette = ['#0C192C', '#1D4ED8', '#0F766E', '#B4232C', '#B45309', '#4338CA'];
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(niceMax * f));
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+          {title || 'Operational Data Chart'}
+        </p>
+        {spec.subtitle && <span className="text-[11px] font-mono text-slate-500">{spec.subtitle}</span>}
+      </div>
+      <svg
+        viewBox={`0 0 ${chartW} ${chartH}`}
+        className="w-full h-auto rounded-lg bg-slate-50 border border-slate-200"
+        role="img"
+        aria-label={`${title || 'Bar chart'}: ${spec.bars.map((b) => `${b.label} ${b.value}${spec.unit ?? ''}`).join(', ')}`}
+      >
+        {/* Horizontal gridlines & Y ticks */}
+        {ticks.map((val) => {
+          const y = padT + plotH - (val / niceMax) * plotH;
+          return (
+            <g key={val}>
+              <line x1={padL} y1={y} x2={chartW - padR} y2={y} stroke="#CBD5E1" strokeWidth="1" strokeDasharray={val === 0 ? undefined : '4 3'} />
+              <text x={padL - 8} y={y + 3.5} textAnchor="end" fontSize="10" fontWeight="600" fill="#475569">
+                {val}
+              </text>
+            </g>
+          );
+        })}
+        {/* Y-axis label */}
+        <text
+          x={14}
+          y={padT + plotH / 2}
+          textAnchor="middle"
+          fontSize="9.5"
+          fontWeight="700"
+          fill="#334155"
+          transform={`rotate(-90, 14, ${padT + plotH / 2})`}
+        >
+          {spec.yAxisLabel}
+        </text>
+        {/* Axes */}
+        <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#334155" strokeWidth="1.5" />
+        <line x1={padL} y1={padT + plotH} x2={chartW - padR} y2={padT + plotH} stroke="#334155" strokeWidth="1.5" />
+
+        {/* Bars */}
+        {spec.bars.map((bar, idx) => {
+          const slotW = plotW / spec.bars.length;
+          const x = padL + idx * slotW + (slotW - barW) / 2;
+          const h = (bar.value / niceMax) * plotH;
+          const y = padT + plotH - h;
+          const fill = bar.color || palette[idx % palette.length];
+          return (
+            <g key={bar.label}>
+              <rect x={x} y={y} width={barW} height={h} rx="4" fill={fill} />
+              <text x={x + barW / 2} y={y - 6} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#0F172A">
+                {bar.value}
+                {spec.unit || ''}
+              </text>
+              <text x={x + barW / 2} y={padT + plotH + 16} textAnchor="middle" fontSize="10" fontWeight="700" fill="#334155">
+                {bar.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+/** Alphanumeric Coordinate Grid Map SVG (A1–E5 Spatial & Map Reading) */
+function CoordGridSvg({ spec, title }: { spec: CoordGridSpec; title?: string }) {
+  const cell = 64;
+  const padL = 36;
+  const padT = 34;
+  const w = padL + spec.cols.length * cell + 58;
+  const h = padT + spec.rows.length * cell + 16;
+  const toneStyles: Record<string, { bg: string; stroke: string; text: string }> = {
+    navy: { bg: '#0C192C', stroke: '#0C192C', text: '#FFFFFF' },
+    red: { bg: '#FEE2E2', stroke: '#B91C1C', text: '#991B1B' },
+    green: { bg: '#DCFCE7', stroke: '#15803D', text: '#166534' },
+    amber: { bg: '#FEF3C7', stroke: '#B45309', text: '#92400E' },
+    blue: { bg: '#DBEAFE', stroke: '#1D4ED8', text: '#1E3A8A' },
+  };
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+          {title || 'Sector Coordinate Grid Map (A1–E5)'}
+        </p>
+        <span className="text-[11px] font-mono text-slate-500">1 Square = 1 City Block · N ↑</span>
+      </div>
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        className="w-full max-w-lg mx-auto h-auto rounded-lg bg-slate-50 border border-slate-200"
+        role="img"
+        aria-label={`${title || 'Coordinate grid'}: ${spec.markers.map((m) => `${m.label} at ${spec.cols[m.col]}${spec.rows[m.row]}`).join(', ')}`}
+      >
+        {/* Column Headers A-E */}
+        {spec.cols.map((col, ci) => (
+          <text key={col} x={padL + ci * cell + cell / 2} y={22} textAnchor="middle" fontSize="13" fontWeight="800" fill="#0C192C">
+            {col}
+          </text>
+        ))}
+        {/* Row Headers 1-5 */}
+        {spec.rows.map((row, ri) => (
+          <text key={row} x={18} y={padT + ri * cell + cell / 2 + 5} textAnchor="middle" fontSize="13" fontWeight="800" fill="#0C192C">
+            {row}
+          </text>
+        ))}
+
+        {/* Grid cells */}
+        {spec.rows.map((row, ri) =>
+          spec.cols.map((col, ci) => (
+            <g key={`${col}${row}`}>
+              <rect
+                x={padL + ci * cell}
+                y={padT + ri * cell}
+                width={cell}
+                height={cell}
+                fill={(ri + ci) % 2 === 0 ? '#FFFFFF' : '#F8FAFC'}
+                stroke="#94A3B8"
+                strokeWidth="1"
+              />
+              <text
+                x={padL + ci * cell + 5}
+                y={padT + ri * cell + 12}
+                fontSize="8.5"
+                fontFamily="monospace"
+                fill="#94A3B8"
+              >
+                {col}
+                {row}
+              </text>
+            </g>
+          ))
+        )}
+
+        {/* Start Cell Marker */}
+        {spec.startCell && (
+          <g transform={`translate(${padL + spec.startCell.col * cell + cell / 2}, ${padT + spec.startCell.row * cell + cell / 2 + 4})`}>
+            <circle r="15" fill="#B4232C" stroke="#FFFFFF" strokeWidth="2" />
+            <text y="3.5" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#FFFFFF">
+              {spec.startCell.label || 'START'}
+            </text>
+          </g>
+        )}
+
+        {/* Landmark Markers */}
+        {spec.markers.map((m) => {
+          const st = toneStyles[m.tone] || toneStyles.blue;
+          const x = padL + m.col * cell + 5;
+          const y = padT + m.row * cell + 18;
+          return (
+            <g key={`${m.col}-${m.row}-${m.label}`}>
+              <rect x={x} y={y} width={cell - 10} height={36} rx="6" fill={st.bg} stroke={st.stroke} strokeWidth="1.5" />
+              <text x={x + (cell - 10) / 2} y={y + 21} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={st.text}>
+                {m.label}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Compass Rose */}
+        <g transform={`translate(${w - 28}, ${padT + 30})`}>
+          <circle r="19" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+          <polygon points="0,-13 4,-2 -4,-2" fill="#B4232C" />
+          <polygon points="0,13 4,2 -4,2" fill="#64748B" />
+          <text y="-22" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0C192C">N</text>
+          <text y="29" textAnchor="middle" fontSize="9" fontWeight="700" fill="#475569">S</text>
+          <text x="24" y="3" textAnchor="middle" fontSize="9" fontWeight="700" fill="#475569">E</text>
+          <text x="-24" y="3" textAnchor="middle" fontSize="9" fontWeight="700" fill="#475569">W</text>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+/** Interactive Question Visual Renderer (Maps, Charts, Grids, CBSA Cargo Tables, Spot-the-Diff, Inbox Cards, Collision Diagrams, Spatial Nets) */
 export function QuestionVisualRenderer({ visual }: { visual: QuestionVisualData }) {
   const [checkedRows, setCheckedRows] = useState<Record<number, boolean>>({});
+
+  if (visual.kind === 'data_chart' && visual.dataChart) {
+    return <DataChartSvg spec={visual.dataChart} title={visual.title} />;
+  }
+
+  if (visual.kind === 'coord_grid' && visual.coordGrid) {
+    return <CoordGridSvg spec={visual.coordGrid} title={visual.title} />;
+  }
 
   if (visual.kind === 'collision_diagram' && visual.collisionDiagram) {
     return <CollisionDiagramSvg spec={visual.collisionDiagram} title={visual.title} />;
