@@ -133,6 +133,7 @@ export interface DynamicCubeNetSpec {
 
 export interface DynamicRotationSpec {
   shape: 'L' | 'F' | 'P' | 'Z' | 'T';
+  baseRot?: number;
   options: Array<{ label: string; rot: number; flip: boolean }>;
 }
 
@@ -169,6 +170,20 @@ export interface InboxMessageSpec {
   showPriorityGuide?: boolean;
 }
 
+export interface CollisionDiagramOption {
+  letter: 'A' | 'B' | 'C' | 'D';
+  v1Dir: 'N' | 'S' | 'E' | 'W';
+  v2Dir: 'N' | 'S' | 'E' | 'W';
+  v1Turn?: 'straight' | 'left' | 'right';
+  impactCorner: 'NW' | 'NE' | 'SW' | 'SE' | 'CENTER';
+}
+
+export interface CollisionDiagramSpec {
+  nsRoad: string;
+  ewRoad: string;
+  options: CollisionDiagramOption[];
+}
+
 export interface QuestionVisualData {
   kind:
     | 'street_map'
@@ -177,7 +192,8 @@ export interface QuestionVisualData {
     | 'passage_edit'
     | 'witness_summary'
     | 'visual_spot_diff'
-    | 'inbox_message';
+    | 'inbox_message'
+    | 'collision_diagram';
   mapKey?: string;
   streetGrid?: DynamicStreetGridSpec;
   title?: string;
@@ -190,6 +206,7 @@ export interface QuestionVisualData {
   rotation2d?: DynamicRotationSpec;
   spotDiff?: VisualSpotDiffSpec;
   inboxMessage?: InboxMessageSpec;
+  collisionDiagram?: CollisionDiagramSpec;
   keyFactsChecklist?: string[];
 }
 

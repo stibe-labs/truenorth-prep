@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type {
+  CollisionDiagramSpec,
   DynamicCubeNetSpec,
   DynamicRotationSpec,
   DynamicStreetGridSpec,
@@ -677,7 +678,7 @@ export function SpatialVisualSvg({
           <div className="sm:col-span-1 flex flex-col items-center p-3 rounded-lg bg-slate-100 border border-slate-300">
             <span className="text-[11px] font-bold uppercase text-slate-600 mb-1">Reference</span>
             <svg viewBox="-40 -40 80 80" className="w-20 h-20" role="img" aria-label={`Reference ${rotation2d.shape} shape`}>
-              <ShapeGlyph shape={rotation2d.shape} transform="rotate(0)" />
+              <ShapeGlyph shape={rotation2d.shape} transform={`rotate(${rotation2d.baseRot ?? 0})`} />
             </svg>
           </div>
           <div className="sm:col-span-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -688,7 +689,7 @@ export function SpatialVisualSvg({
               >
                 <span className="text-xs font-bold text-slate-800 mb-1">{opt.label}</span>
                 <svg viewBox="-40 -40 80 80" className="w-20 h-20" role="img" aria-label={opt.label}>
-                  <ShapeGlyph shape={rotation2d.shape} transform={`rotate(${opt.rot})`} flip={opt.flip} />
+                  <ShapeGlyph shape={rotation2d.shape} transform={`rotate(${(rotation2d.baseRot ?? 0) + opt.rot})`} flip={opt.flip} />
                 </svg>
               </div>
             ))}
@@ -1171,9 +1172,123 @@ function InboxMessageVisual({ msg, title }: { msg: InboxMessageSpec; title?: str
   );
 }
 
-/** Interactive Question Visual Renderer (Maps, CBSA Cargo Tables, Spot-the-Diff, Inbox Cards, Spatial Nets, Passages) */
+/** Official Alberta APCAT Observation — Traffic Collision Scene Diagram Matcher (A–D) */
+function CollisionDiagramSvg({ spec, title }: { spec: CollisionDiagramSpec; title?: string }) {
+  const arrowPos: Record<'N' | 'S' | 'E' | 'W', { x: number; y: number; rot: number; label: string }> = {
+    N: { x: 84, y: 112, rot: 0, label: 'NB ↑' },     // Driving North (right lane)
+    S: { x: 56, y: 28, rot: 180, label: 'SB ↓' },    // Driving South (right lane)
+    E: { x: 26, y: 82, rot: 90, label: 'EB →' },     // Driving East (right lane)
+    W: { x: 114, y: 58, rot: 270, label: 'WB ←' },   // Driving West (right lane)
+  };
+  const impactPts: Record<string, { x: number; y: number }> = {
+    NW: { x: 56, y: 58 },
+    NE: { x: 84, y: 58 },
+    SW: { x: 56, y: 82 },
+    SE: { x: 84, y: 82 },
+    CENTER: { x: 70, y: 70 },
+  };
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+          {title || 'APCAT Observation — Traffic Collision Diagrams'}
+        </p>
+        <span className="text-[11px] font-mono text-slate-500">
+          V1 = Navy · V2 = Crimson · ✕ = Impact · N ↑
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        {spec.options.map((opt) => {
+          const p1 = arrowPos[opt.v1Dir];
+          const p2 = arrowPos[opt.v2Dir];
+          const imp = impactPts[opt.impactCorner] ?? impactPts.CENTER;
+          return (
+            <div
+              key={opt.letter}
+              className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1.5"
+            >
+              <span className="inline-block font-mono text-xs font-extrabold text-[#0C192C]">
+                Diagram {opt.letter}
+              </span>
+              <svg
+                viewBox="0 0 140 140"
+                className="w-full h-32 rounded-md bg-slate-100 border border-slate-200"
+                role="img"
+                aria-label={`Diagram ${opt.letter}: Vehicle 1 heading ${opt.v1Dir}, Vehicle 2 heading ${opt.v2Dir}, impact at ${opt.impactCorner}`}
+              >
+                {/* Roads */}
+                <rect x="44" y="0" width="52" height="140" fill="#334155" />
+                <rect x="0" y="44" width="140" height="52" fill="#334155" />
+                {/* Center dashes */}
+                <line x1="70" y1="2" x2="70" y2="42" stroke="#F8FAFC" strokeWidth="1.2" strokeDasharray="4 4" />
+                <line x1="70" y1="98" x2="70" y2="138" stroke="#F8FAFC" strokeWidth="1.2" strokeDasharray="4 4" />
+                <line x1="2" y1="70" x2="42" y2="70" stroke="#F8FAFC" strokeWidth="1.2" strokeDasharray="4 4" />
+                <line x1="98" y1="70" x2="138" y2="70" stroke="#F8FAFC" strokeWidth="1.2" strokeDasharray="4 4" />
+
+                {/* Road Labels */}
+                <text x="122" y="16" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#0F172A">N ↑</text>
+                <text x="22" y="132" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#475569">
+                  {spec.ewRoad.slice(0, 12)}
+                </text>
+                <text x="118" y="132" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#475569">
+                  {spec.nsRoad.slice(0, 12)}
+                </text>
+
+                {/* Vehicle 1 (Navy) */}
+                <g transform={`translate(${p1.x}, ${p1.y}) rotate(${p1.rot})`}>
+                  <rect x="-7" y="-12" width="14" height="24" rx="3" fill="#1D4ED8" stroke="#FFFFFF" strokeWidth="1.2" />
+                  <polygon points="0,-17 -4.5,-10 4.5,-10" fill="#93C5FD" />
+                  <text
+                    x="0"
+                    y="3"
+                    textAnchor="middle"
+                    fontSize="8"
+                    fontWeight="800"
+                    fill="#FFFFFF"
+                    transform={`rotate(${-p1.rot}, 0, 1)`}
+                  >
+                    1
+                  </text>
+                </g>
+
+                {/* Vehicle 2 (Crimson) */}
+                <g transform={`translate(${p2.x}, ${p2.y}) rotate(${p2.rot})`}>
+                  <rect x="-7" y="-12" width="14" height="24" rx="3" fill="#B4232C" stroke="#FFFFFF" strokeWidth="1.2" />
+                  <polygon points="0,-17 -4.5,-10 4.5,-10" fill="#FCA5A5" />
+                  <text
+                    x="0"
+                    y="3"
+                    textAnchor="middle"
+                    fontSize="8"
+                    fontWeight="800"
+                    fill="#FFFFFF"
+                    transform={`rotate(${-p2.rot}, 0, 1)`}
+                  >
+                    2
+                  </text>
+                </g>
+
+                {/* Impact starburst */}
+                <circle cx={imp.x} cy={imp.y} r="7.5" fill="#FACC15" stroke="#991B1B" strokeWidth="1.5" />
+                <text x={imp.x} y={imp.y + 3} textAnchor="middle" fontSize="9" fontWeight="900" fill="#7F1D1D">✕</text>
+              </svg>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Interactive Question Visual Renderer (Maps, CBSA Cargo Tables, Spot-the-Diff, Inbox Cards, Collision Diagrams, Spatial Nets) */
 export function QuestionVisualRenderer({ visual }: { visual: QuestionVisualData }) {
   const [checkedRows, setCheckedRows] = useState<Record<number, boolean>>({});
+
+  if (visual.kind === 'collision_diagram' && visual.collisionDiagram) {
+    return <CollisionDiagramSvg spec={visual.collisionDiagram} title={visual.title} />;
+  }
 
   if (visual.kind === 'visual_spot_diff' && visual.spotDiff) {
     return <VisualSpotDiffSvg spec={visual.spotDiff} title={visual.title} />;

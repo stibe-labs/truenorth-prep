@@ -41,7 +41,7 @@ export function generateOacpSjtQuestions(count, startOrder, rng, tracker) {
   const scenarios = [
     (i, div) => ({
       subSkill: 'Scene Safety & Traffic Triage',
-      prompt: `[${div} · Call #${100 + i}] You arrive first at a ${i % 2 === 0 ? 'three-vehicle collision' : 'disabled delivery van'} blocking two active lanes on a snowy ${60 + (i % 3) * 10} km/h arterial road at dusk. Two motorists are arguing loudly on the live asphalt while approaching traffic brakes sharply. What is your FIRST priority?`,
+      prompt: `On patrol in ${div}, you arrive first at a ${i % 2 === 0 ? 'three-vehicle collision' : 'disabled delivery van'} blocking two active lanes on a snowy ${60 + (i % 3) * 10} km/h arterial road at ${['17:15', '18:30', '19:45', '20:10'][i % 4]}. Two motorists are arguing loudly on the live asphalt while approaching traffic brakes sharply. What is your FIRST priority?`,
       explanation: 'Immediate life safety and hazard shielding always precede enforcement or witness interviews in live traffic.',
       entries: [
         { label: 'Position your cruiser upstream with emergency lights to shield the lane, calm the motorists, and guide them safely behind the curb.', rationale: 'Correct — prevents a fatal secondary collision and de-escalates conflict immediately.', isCorrect: true },
@@ -52,7 +52,7 @@ export function generateOacpSjtQuestions(count, startOrder, rng, tracker) {
     }),
     (i, div) => ({
       subSkill: 'Mental Health & Crisis De-Escalation',
-      prompt: `[${div} · Crisis #${200 + i}] You are dispatched to a public ${['library atrium', 'transit concourse', 'community centre lobby', 'shopping plaza bench'][i % 4]} where an unarmed individual in visible distress is pacing, muttering about being followed, and clutching a heavy backpack. Bystanders have backed away. What is the most effective initial approach?`,
+      prompt: `In ${div}, you are dispatched at ${['09:20', '11:45', '14:15', '16:50'][i % 4]} to a public ${['library atrium', 'transit concourse', 'community centre lobby', 'shopping plaza bench'][i % 4]} where an unarmed individual in visible distress is pacing, muttering about being followed, and clutching a heavy backpack. Bystanders have backed away. What is the most effective initial approach?`,
       explanation: 'Calm distance, non-threatening posture, a single steady voice, and requesting mobile crisis/EMS support maximize safe resolution.',
       entries: [
         { label: 'Maintain safe reaction distance, use a calm low voice with one officer speaking, clear bystanders discreetly, and request mobile crisis/EMS backup.', rationale: 'Correct — follows Canadian police de-escalation and mental-health crisis best practices.', isCorrect: true },
@@ -63,7 +63,7 @@ export function generateOacpSjtQuestions(count, startOrder, rng, tracker) {
     }),
     (i, div) => ({
       subSkill: 'Domestic Welfare & Duty of Care',
-      prompt: `[${div} · Welfare #${300 + i}] Answering a 911 hang-up at a ${['semi-detached home', 'third-floor apartment', 'townhouse unit', 'basement suite'][i % 4]}, a resident cracks the door slightly and insists "my phone pocket-dialled," yet you notice a freshly overturned chair, a red mark on their partner’s cheek visible down the hall, and muffled sobbing. How should you proceed?`,
+      prompt: `While responding to a ${['21:10', '22:35', '23:50', '01:15'][i % 4]} 911 hang-up in ${div} at a ${['semi-detached home', 'third-floor apartment', 'townhouse unit', 'basement suite'][i % 4]}, a resident cracks the door slightly and insists "my phone pocket-dialled," yet you see a freshly overturned chair, a red mark on their partner’s cheek down the hall, and muffled sobbing. How should you proceed?`,
       explanation: 'Clear objective distress indicators obligate officers to verify the physical safety of everyone inside separately before clearing the call.',
       entries: [
         { label: 'Calmly explain that the 911 hang-up and visible signs of distress require verifying everyone’s safety, request backup, and speak to each occupant separately.', rationale: 'Correct — fulfills legal duty to protect life and allows safe private disclosure.', isCorrect: true },
@@ -74,7 +74,7 @@ export function generateOacpSjtQuestions(count, startOrder, rng, tracker) {
     }),
     (i, div) => ({
       subSkill: 'Evidence Continuity & Officer Integrity',
-      prompt: `[${div} · Audit #${400 + i}] While logging seized ${['smartphones', 'counterfeit bills', 'break-in tools', 'jewellery exhibits'][i % 4]} after a busy shift, you discover you transposed two digits of the occurrence number on Seal Tag #${(i % 5) + 2}. Nobody else has seen the bag yet. What is the ONLY proper course of action?`,
+      prompt: `After a shift in ${div}, while logging seized ${['smartphones', 'counterfeit bills', 'break-in tools', 'jewellery exhibits'][i % 4]}, you discover you transposed two digits of the occurrence number on Seal Tag #${(i % 9) + 2}. Nobody else has seen the bag yet. What is the ONLY proper course of action?`,
       explanation: 'Transparent, documented correction under supervisor oversight preserves legal chain of custody and officer credibility in court.',
       entries: [
         { label: 'Notify your shift supervisor promptly, follow policy to correct and initial the clerical error transparently, and record the correction in your duty notes.', rationale: 'Correct — maintains full court-admissible continuity and ethical integrity.', isCorrect: true },
@@ -85,7 +85,7 @@ export function generateOacpSjtQuestions(count, startOrder, rng, tracker) {
     }),
     (i, div) => ({
       subSkill: 'Impartiality & Conflict of Interest',
-      prompt: `[${div} · Ethics #${500 + i}] You conduct a roadside speed stop on a ${['residential school zone', 'rural highway', 'downtown avenue', 'parkway ramp'][i % 4]} and recognize the driver as ${['your brother-in-law’s business partner', 'your former minor-hockey coach', 'a close family neighbour', 'a friend from college'][i % 4]}, who laughs and says, "Good thing it’s you—just give me a pass!" What should you do?`,
+      prompt: `During a speed stop in ${div} along a ${['residential school zone', 'rural highway', 'downtown avenue', 'parkway ramp'][i % 4]}, you recognize the driver as ${['your brother-in-law’s business partner', 'your former minor-hockey coach', 'a close family neighbour', 'a friend from college'][i % 4]}, who laughs and says, "Good thing it’s you—just give me a pass!" What should you do?`,
       explanation: 'Impartial enforcement and avoiding real or perceived conflicts of interest are mandatory under Canadian police conduct codes.',
       entries: [
         { label: 'Maintain polite professionalism, disclose the personal familiarity to your supervisor or request an uninvolved unit to handle enforcement impartially.', rationale: 'Correct — upholds public trust, impartiality, and conflict-of-interest safeguards.', isCorrect: true },
@@ -96,7 +96,7 @@ export function generateOacpSjtQuestions(count, startOrder, rng, tracker) {
     }),
     (i, div) => ({
       subSkill: 'Witness Isolation & Scene Integrity',
-      prompt: `[${div} · Robbery #${600 + i}] Moments after a daytime ${['convenience-store theft', 'pharmacy robbery', 'parking-lot assault', 'bank-machine snatch'][i % 4]}, four agitated bystanders are clustered together debating whether the suspect’s jacket was navy or black. Once immediate safety and EMS needs are met, what should you do?`,
+      prompt: `Moments after a daytime ${['convenience-store theft', 'pharmacy robbery', 'parking-lot assault', 'bank-machine snatch'][i % 4]} in ${div}, ${3 + (i % 3)} agitated bystanders are clustered together debating whether the suspect’s jacket was navy or black. Once immediate safety and EMS needs are met, what should you do?`,
       explanation: 'Separating witnesses prevents cross-contamination of memories so each independent statement retains high evidentiary value.',
       entries: [
         { label: 'Politely separate the witnesses so they cannot confer, broadcast confirmed suspect details quickly, and record each individual account verbatim.', rationale: 'Correct — preserves uncontaminated independent testimony and speeds containment.', isCorrect: true },
@@ -107,7 +107,7 @@ export function generateOacpSjtQuestions(count, startOrder, rng, tracker) {
     }),
     (i, div) => ({
       subSkill: 'Pursuit Risk & Public Safety Proportionality',
-      prompt: `[${div} · Traffic #${700 + i}] You attempt to pull over a compact car for an expired validation tag near a busy ${['elementary school dismissal zone', 'Saturday farmers’ market', 'crowded transit terminal', 'hospital crosswalk'][i % 4]}. The driver accelerates rapidly to 95 km/h through red lights. You already captured the clear licence plate on dashcam. What is the soundest tactical decision?`,
+      prompt: `In ${div}, you attempt to stop a compact car for an expired validation tag near a busy ${['elementary school dismissal zone', 'Saturday farmers’ market', 'crowded transit terminal', 'hospital crosswalk'][i % 4]}. The driver accelerates to ${85 + (i % 3) * 10} km/h through red lights, and your dashcam already captured the clear plate. What is the soundest tactical decision?`,
       explanation: 'When public danger of a high-speed chase vastly outweighs a minor regulatory offence—and vehicle ID is captured—discontinuing the pursuit protects civilian lives.',
       entries: [
         { label: 'Discontinue the high-speed pursuit immediately per policy, notify dispatch of the licence plate, direction, and offence, and pursue safe follow-up investigation.', rationale: 'Correct — balances public life safety proportionately against a minor non-violent offence.', isCorrect: true },
@@ -118,7 +118,7 @@ export function generateOacpSjtQuestions(count, startOrder, rng, tracker) {
     }),
     (i, div) => ({
       subSkill: 'Youth Justice & Charter Cautioning',
-      prompt: `[${div} · Youth #${800 + i}] You detain a 15-year-old suspect caught vandalizing a ${['community hockey rink', 'transit shelter', 'public school wall', 'library entrance'][i % 4]}. The youth asks, "Do I have to answer your questions right now?" Under Canadian youth policing principles, how must you respond?`,
+      prompt: `In ${div}, you detain a ${14 + (i % 3)}-year-old caught vandalizing a ${['community hockey rink', 'transit shelter', 'public school wall', 'library entrance'][i % 4]}. The youth asks, "Do I have to answer your questions right now?" Under Canadian youth justice principles, how must you respond?`,
       explanation: 'Under the Charter and Youth Criminal Justice Act (YCJA), youth receive enhanced plain-language rights to silence, legal counsel, and parent/adult notification before any questioning.',
       entries: [
         { label: 'Explain clearly in plain age-appropriate language that they have the right to remain silent, to consult legal counsel, and to contact a parent or responsible adult before making any statement.', rationale: 'Correct — protects Charter and YCJA statutory rights fully.', isCorrect: true },
@@ -130,9 +130,10 @@ export function generateOacpSjtQuestions(count, startOrder, rng, tracker) {
   ];
 
   let iter = 0;
-  while (results.length < count && iter < count * 4) {
-    const div = CANADIAN_DIVISIONS[iter % CANADIAN_DIVISIONS.length];
-    const item = scenarios[iter % scenarios.length](iter, div);
+  while (results.length < count && iter < count * 6) {
+    const k = Math.floor(iter / scenarios.length);
+    const div = CANADIAN_DIVISIONS[(iter + k * 3) % CANADIAN_DIVISIONS.length];
+    const item = scenarios[iter % scenarios.length](k, div);
     iter++;
     if (!tracker.add(item.prompt)) continue;
     const { options, correctAnswer, distractorRationales } = buildShuffledMcq(item.entries, rng);
@@ -178,7 +179,7 @@ export function generateCbsaAnalyticalAndClientQuestions(anCount, csCount, start
       const minor3 = 'A colleague asks whether the break-room coffee machine has been descaled.';
       return {
         subSkill: 'Risk-Based Port Triage',
-        prompt: `[${port} · Triage #${100 + i}] Four situations arise simultaneously during peak shift:\n1. ${minor1}\n2. ${haz}\n3. ${minor2}\n4. ${minor3}\n\nApplying structured analytical prioritization, which situation MUST be addressed FIRST?`,
+        prompt: `During a busy shift at ${port} (${['08:15', '11:30', '14:45', '18:20'][i % 4]}), four situations arise simultaneously:\n1. ${minor1}\n2. ${haz}\n3. ${minor2}\n4. ${minor3}\n\nApplying structured prioritization, which situation MUST be addressed FIRST?`,
         explanation: 'Immediate life-safety, hazmat, fire, and physical security hazards always outrank administrative inquiries and routine paperwork.',
         entries: [
           { label: 'Item 2 — Isolate the immediate physical/hazmat danger, protect bystanders, and summon emergency response per protocol.', rationale: 'Correct — life safety and active physical hazard containment come strictly first.', isCorrect: true },
@@ -194,7 +195,7 @@ export function generateCbsaAnalyticalAndClientQuestions(anCount, csCount, start
       const item = ['electronic components', 'packaged auto batteries', 'commercial textiles', 'refrigerated seafood'][i % 4];
       return {
         subSkill: 'Conflicting Report & Data Verification',
-        prompt: `[${port} · Data Audit #${200 + i}] You receive a referral from the ${unitA} listing 48 pallets of ${item} weighing 9,400 kg, whereas the ${unitB} log shows 42 pallets weighing 11,800 kg under the same bill of lading. What is the most sound analytical next step?`,
+        prompt: `At ${port}, you receive a referral from the ${unitA} listing ${44 + (i % 9)} pallets of ${item} weighing ${(8800 + (i % 7) * 200).toLocaleString()} kg, whereas the ${unitB} log shows ${38 + (i % 7)} pallets weighing ${(11200 + (i % 5) * 200).toLocaleString()} kg under the same bill of lading. What is the most sound analytical next step?`,
         explanation: 'Analytical thinking requires isolating the exact discrepancy, checking primary source records (scale tickets, seal numbers, bill of lading), and coordinating with both units before releasing cargo.',
         entries: [
           { label: 'Hold release temporarily, verify the physical container seal, certified scale weight, and original bill of lading, and coordinate with both units to reconcile the 6-pallet / 2,400 kg mismatch.', rationale: 'Correct — systematic fact verification identifies whether this is a clerical error or concealed undeclared weight.', isCorrect: true },
@@ -210,7 +211,7 @@ export function generateCbsaAnalyticalAndClientQuestions(anCount, csCount, start
       const bottleneck = ['a stalled commuter sedan blocking Primary Booth #2', 'a barcode scanner outage in Primary Booth #1', 'two oversized RV trailers wedged in the tight car-only lane', 'a sudden tour-bus convoy arriving simultaneously'][i % 4];
       return {
         subSkill: 'Operational Bottleneck Analysis',
-        prompt: `[${port} · Flow Control #${300 + i}] With ${lanes} active primary lanes and ${staff} officers on duty, wait times suddenly spike from 8 minutes to 42 minutes because of ${bottleneck}. Which analytical response resolves the root bottleneck most effectively without compromising screening integrity?`,
+        prompt: `At ${port}, with ${lanes} active primary lanes and ${staff} officers on duty, wait times spike from ${6 + (i % 5)} minutes to ${36 + (i % 9)} minutes because of ${bottleneck}. Which response resolves the root bottleneck most effectively without compromising screening integrity?`,
         explanation: 'Effective operational analysis isolates the single physical/technical choke point, re-routes flow safely, and maintains full screening standards.',
         entries: [
           { label: 'Address the exact bottleneck directly (clear/redirect affected vehicles safely or switch to backup verification), open an adjacent standby booth if available, and keep full screening checks intact.', rationale: 'Correct — attacks the root cause of the queue while preserving border security standards.', isCorrect: true },
@@ -229,7 +230,7 @@ export function generateCbsaAnalyticalAndClientQuestions(anCount, csCount, start
       ][i % 4];
       return {
         subSkill: 'Pattern & Anomaly Analysis',
-        prompt: `[${port} · Risk Analysis #${400 + i}] During inspection you notice ${clue}. What is the strongest analytical interpretation and action?`,
+        prompt: `During a ${['morning', 'midday', 'evening', 'overnight'][i % 4]} inspection at ${port}, you notice ${clue}. What is the strongest analytical interpretation and action?`,
         explanation: 'Multiple converging objective indicators warrant structured secondary referral and factual verification without jumping to premature accusations.',
         entries: [
           { label: 'Treat the converging objective anomalies as valid risk indicators, refer for structured secondary examination, and document each verifiable discrepancy accurately.', rationale: 'Correct — evidence-based analytical screening without bias or premature accusation.', isCorrect: true },
@@ -278,7 +279,7 @@ export function generateCbsaAnalyticalAndClientQuestions(anCount, csCount, start
       ][i % 4];
       return {
         subSkill: 'De-Escalation & Regulatory Fairness',
-        prompt: `[${port} · Client Service #${100 + i}] A traveller at your inspection counter ${issue}. What response best demonstrates CBSA Client Service Orientation?`,
+        prompt: `At ${port} during the ${['morning', 'midday', 'afternoon', 'evening'][i % 4]} wave, a traveller at your inspection counter ${issue}. What response best demonstrates CBSA Client Service Orientation?`,
         explanation: 'High client service in border enforcement combines calm empathy, transparent explanation of fair non-discriminatory procedures, and firm adherence to the law.',
         entries: [
           { label: 'Stay calm and respectful, acknowledge their frustration, clearly explain the neutral statutory procedure in plain language, and complete the inspection efficiently without waiving legal rules.', rationale: 'Correct — balances dignity, fairness, clear communication, and regulatory integrity.', isCorrect: true },
@@ -297,7 +298,7 @@ export function generateCbsaAnalyticalAndClientQuestions(anCount, csCount, start
       ][i % 4];
       return {
         subSkill: 'Accessibility, Bilingualism & Inclusive Service',
-        prompt: `[${port} · Inclusion #${200 + i}] During a busy arrivals wave, you notice ${need}. What action best exemplifies public-service excellence?`,
+        prompt: `During a busy ${['morning', 'midday', 'afternoon', 'evening'][i % 4]} arrivals wave at ${port}, you notice ${need}. What action best exemplifies public-service excellence?`,
         explanation: 'Canada’s Official Languages Act and accessibility commitments require proactive, respectful accommodation while upholding full verification standards.',
         entries: [
           { label: 'Provide proactive, respectful assistance—arranging active bilingual/written communication or accessible seating—and guide them clearly through every required step without cutting compliance corners.', rationale: 'Correct — delivers inclusive, dignified Canadian public service alongside full compliance.', isCorrect: true },
@@ -316,7 +317,7 @@ export function generateCbsaAnalyticalAndClientQuestions(anCount, csCount, start
       ][i % 4];
       return {
         subSkill: 'Service Recovery & Team Professionalism',
-        prompt: `[${port} · Service Recovery #${300 + i}] You encounter a situation where ${scenario}. What is the MOST effective response?`,
+        prompt: `While assigned to ${port} on a ${['weekday', 'holiday', 'weekend', 'overnight'][i % 4]} shift, you encounter a situation where ${scenario}. What is the MOST effective response?`,
         explanation: 'Constructive service recovery owns delays professionally, explains rules compassionately, and coordinates smoothly with colleagues without blaming others publicly.',
         entries: [
           { label: 'Respond constructively and professionally: apologize for any agency delay without blaming colleagues publicly, resolve or explain the proper rule clearly, and coordinate smooth handover.', rationale: 'Correct — models accountability, teamwork, and high-standard public service.', isCorrect: true },
@@ -374,7 +375,7 @@ export function generateRcmpBusinessAndWorkstyle(bizCount, wsCount, startBizOrde
       const avgMinB = 30;
       const hrsA = ((callsA * avgMinA) / 60).toFixed(1);
       const hrsB = ((callsB * avgMinB) / 60).toFixed(1);
-      const prompt = `[RCMP Detachment Operations #${101 + i}] A rural detachment tracks weekly call workload across two zones:\n• **Zone North:** ${callsA} calls averaging ${avgMinA} min each (${hrsA} officer-hours)\n• **Zone South:** ${callsB} calls averaging ${avgMinB} min each (${hrsB} officer-hours)\nCurrently, **${units} patrol units** are split equally (${(units / 2).toFixed(1)} per zone), causing Zone South response times to lag by 11 minutes. Which evidence-based operational adjustment is most logical?`;
+      const prompt = `A regional RCMP detachment tracks weekly call workload across two zones (${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][i % 12]}):\n• **Zone North:** ${callsA} calls averaging ${avgMinA} min each (${hrsA} officer-hours)\n• **Zone South:** ${callsB} calls averaging ${avgMinB} min each (${hrsB} officer-hours)\nCurrently, **${units} patrol units** are split equally, causing Zone South response times to lag by ${9 + (i % 6)} minutes. Which evidence-based adjustment is most logical?`;
       return {
         subSkill: 'Operational Workload & Resource Reasoning',
         prompt,
@@ -393,7 +394,7 @@ export function generateRcmpBusinessAndWorkstyle(bizCount, wsCount, startBizOrde
       const optASave = 14 + (i % 6);
       const optBCost = Math.round(budget * 0.95);
       const optBSave = 6 + (i % 4);
-      const prompt = `[Detachment Procurement #${201 + i}] Your detachment has a strict **$${budget.toLocaleString()} CAD** annual modernization cap:\n• **Option X:** Costs $${optACost.toLocaleString()}, cuts report-entry time by ${optASave}%, integrates directly with existing CAD terminals.\n• **Option Y:** Costs $${optBCost.toLocaleString()}, cuts report-entry time by ${optBSave}%, requires $12,000 in separate annual licensing not included above.\nWhich procurement recommendation is most logically defensible?`;
+      const prompt = `Your detachment has a strict **$${budget.toLocaleString()} CAD** annual modernization cap for ${['Division E', 'Division K', 'Division F', 'Division D', 'Division H', 'Division J'][i % 6]}:\n• **Option X:** Costs $${optACost.toLocaleString()}, cuts report-entry time by ${optASave}%, integrates directly with existing CAD terminals.\n• **Option Y:** Costs $${optBCost.toLocaleString()}, cuts report-entry time by ${optBSave}%, requires $${(10 + (i % 5)) * 1000} in separate annual licensing not included above.\nWhich procurement recommendation is most logically defensible?`;
       return {
         subSkill: 'Cost-Benefit & Budget Reasoning',
         prompt,
@@ -409,7 +410,8 @@ export function generateRcmpBusinessAndWorkstyle(bizCount, wsCount, startBizOrde
     (i) => {
       const ruleHours = 48 + (i % 3) * 24;
       const shiftDays = 2 + (i % 3);
-      const prompt = `[Policy Deduction #${301 + i}] Detachment Policy 14-C states:\n1. Any overtime claim exceeding 4 hours requires written Staff Sergeant pre-approval EXCEPT during active emergency call-outs.\n2. All overtime logs must be submitted within ${ruleHours} hours of shift completion.\nConstable Gagnon worked 5 hours of unplanned overtime on a highway search-and-rescue call-out and submitted the log ${shiftDays} days (${shiftDays * 24} hours) later. Does this claim comply with Policy 14-C?`;
+      const officer = ['Constable Gagnon', 'Constable Patel', 'Constable Roy', 'Constable Singh', 'Constable Tremblay', 'Constable Chen'][i % 6];
+      const prompt = `Detachment Policy ${10 + (i % 15)}-C states:\n1. Any overtime claim exceeding 4 hours requires written Staff Sergeant pre-approval EXCEPT during active emergency call-outs.\n2. All overtime logs must be submitted within ${ruleHours} hours of shift completion.\n${officer} worked ${5 + (i % 3)} hours of unplanned overtime on a highway search-and-rescue call-out and submitted the log ${shiftDays} days (${shiftDays * 24} hours) later. Does this claim comply with policy?`;
       const withinTime = shiftDays * 24 <= ruleHours;
       const rightLabel = withinTime
         ? `Yes — active emergency call-outs are exempt from pre-approval, and ${shiftDays * 24} hours is within the ${ruleHours}-hour submission deadline.`
@@ -432,7 +434,7 @@ export function generateRcmpBusinessAndWorkstyle(bizCount, wsCount, startBizOrde
       const v2 = v1 - 5;
       const v3 = v2 - 6;
       const v4 = v3 - 4;
-      const prompt = `[Trend & Causation Logic #${401 + i}] After installing mobile speed displays along School Corridor B, speeding tickets fell steadily across four weeks (${weeks[0]}: ${v1}, ${weeks[1]}: ${v2}, ${weeks[2]}: ${v3}, ${weeks[3]}: ${v4}). However, radar logs also show that two of the four weeks fell during winter school break when overall traffic dropped by 45%. What is the soundest analytical conclusion?`;
+      const prompt = `After installing mobile speed displays along Corridor ${String.fromCharCode(65 + (i % 8))}, speeding tickets fell steadily across four weeks (${weeks[0]}: ${v1}, ${weeks[1]}: ${v2}, ${weeks[2]}: ${v3}, ${weeks[3]}: ${v4}). However, traffic counters show that two of those weeks fell during school break when total vehicle volume dropped by ${35 + (i % 4) * 5}%. What is the soundest analytical conclusion?`;
       return {
         subSkill: 'Confounding Variables & Data Reasoning',
         prompt,
@@ -448,8 +450,9 @@ export function generateRcmpBusinessAndWorkstyle(bizCount, wsCount, startBizOrde
   ];
 
   let bIter = 0;
-  while (business.length < bizCount && bIter < bizCount * 4) {
-    const item = bizBuilders[bIter % bizBuilders.length](bIter);
+  while (business.length < bizCount && bIter < bizCount * 8) {
+    const k = Math.floor(bIter / bizBuilders.length);
+    const item = bizBuilders[bIter % bizBuilders.length](k);
     bIter++;
     if (!tracker.add(item.prompt)) continue;
     const { options, correctAnswer, distractorRationales } = buildShuffledMcq(item.entries, rng);
@@ -651,10 +654,73 @@ export function generateApcatJudgementAndObservation(judgeCount, obsCount, start
     ['broad cheekbones, notched left ear helix, and deep vertical frown crease between brows', 'broad cheekbones, notched left ear helix, and brow crease', 'grew a short beard and switched from hoodie to suit jacket', 'narrow cheekbones and smooth unnotched left ear'],
     ['asymmetric hairline peak, almond-shaped eyes, and a faded tattoo dot below the right ear', 'asymmetric hairline peak and tattoo mark below right ear', 'added headphones and a plaid scarf', 'straight hairline with no markings near either ear'],
   ];
-  for (let i = 0; i < obsCount; i++) {
+  // 25 Official Calgary APCAT Traffic Collision Diagram Matching SVGs + 25 Forensic Disguise/Feature ID Questions = 50 Observation Qs!
+  const collisionPairs = [
+    ['Macleod Trail', '17th Ave SW', 'N', 'W', 'NE', 'Vehicle 1 (Navy) travels NORTHBOUND on Macleod Trail while Vehicle 2 (Crimson) travels WESTBOUND on 17th Ave SW, colliding in the Northeast (NE) quadrant of the intersection.'],
+    ['Jasper Ave', '109 Street', 'S', 'E', 'SW', 'Vehicle 1 (Navy) travels SOUTHBOUND on 109 Street while Vehicle 2 (Crimson) travels EASTBOUND on Jasper Ave, colliding in the Southwest (SW) quadrant of the intersection.'],
+    ['Crowchild Tr', '16th Ave NW', 'E', 'N', 'SE', 'Vehicle 1 (Navy) travels EASTBOUND on 16th Ave NW while Vehicle 2 (Crimson) travels NORTHBOUND on Crowchild Tr, colliding in the Southeast (SE) quadrant of the intersection.'],
+    ['Deerfoot Tr', '32nd Ave NE', 'W', 'S', 'NW', 'Vehicle 1 (Navy) travels WESTBOUND on 32nd Ave NE while Vehicle 2 (Crimson) travels SOUTHBOUND on Deerfoot Tr, colliding in the Northwest (NW) quadrant of the intersection.'],
+    ['Gaetz Ave', '49th Street', 'N', 'E', 'SE', 'Vehicle 1 (Navy) travels NORTHBOUND on Gaetz Ave while Vehicle 2 (Crimson) travels EASTBOUND on 49th Street, colliding in the Southeast (SE) quadrant of the intersection.'],
+  ];
+  const collisionCount = Math.floor(obsCount / 2);
+  const oppDir = { N: 'S', S: 'N', E: 'W', W: 'E' };
+  const corners = ['NW', 'NE', 'SW', 'SE'];
+  for (let i = 0; i < collisionCount; i++) {
+    const [nsRoad, ewRoad, v1Dir, v2Dir, impactCorner, desc] = collisionPairs[i % collisionPairs.length];
+    const timeStr = `${String(7 + (i % 15)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')} hrs`;
+    const sector = ALBERTA_SECTORS[i % ALBERTA_SECTORS.length];
+    const prompt = `Collision Report (${sector}, ${timeStr}): ${desc} Which diagram (A, B, C, or D) accurately matches the reported vehicle headings and impact quadrant?`;
+    if (!tracker.add(prompt)) continue;
+
+    const correctOpt = { v1Dir, v2Dir, impactCorner, isCorrect: true, why: `Correct — shows V1 heading ${v1Dir}, V2 heading ${v2Dir}, and impact in the ${impactCorner} quadrant.` };
+    const wrong1 = { v1Dir: oppDir[v1Dir], v2Dir, impactCorner, isCorrect: false, why: `Incorrect — Vehicle 1 is travelling ${oppDir[v1Dir]} instead of ${v1Dir}.` };
+    const wrong2 = { v1Dir, v2Dir: oppDir[v2Dir], impactCorner, isCorrect: false, why: `Incorrect — Vehicle 2 is travelling ${oppDir[v2Dir]} instead of ${v2Dir}.` };
+    const wrong3 = { v1Dir, v2Dir, impactCorner: corners[(corners.indexOf(impactCorner) + 2) % 4], isCorrect: false, why: `Incorrect — places the impact marker (✕) in the wrong intersection quadrant.` };
+
+    const shuffledOpts = shuffle([correctOpt, wrong1, wrong2, wrong3], rng);
+    const letters = ['A', 'B', 'C', 'D'];
+    let correctAnswer = 'A';
+    const options = [];
+    const distractorRationales = {};
+    const diagramOpts = [];
+
+    shuffledOpts.forEach((o, idx) => {
+      const letter = letters[idx];
+      options.push({ id: letter, label: `Diagram ${letter}` });
+      distractorRationales[letter] = o.why;
+      diagramOpts.push({ letter, v1Dir: o.v1Dir, v2Dir: o.v2Dir, impactCorner: o.impactCorner });
+      if (o.isCorrect) correctAnswer = letter;
+    });
+
+    observation.push({
+      id: `q_apcat_col_${String(i + 1).padStart(3, '0')}`,
+      examId: 'exam_alberta_apcat',
+      sectionId: 'sec_apcat_cognitive',
+      exhibitId: null,
+      questionType: 'mcq',
+      competencyTag: 'Observation & Traffic',
+      subSkillTag: 'Collision Scene Diagram Matching',
+      prompt,
+      visualData: {
+        kind: 'collision_diagram',
+        title: `${nsRoad} & ${ewRoad} — Collision Diagrams`,
+        collisionDiagram: { nsRoad, ewRoad, options: diagramOpts },
+      },
+      options,
+      correctAnswer,
+      explanation: `Diagram ${correctAnswer} accurately plots Vehicle 1 (${v1Dir}), Vehicle 2 (${v2Dir}), and the ${impactCorner} quadrant impact.`,
+      distractorRationales,
+      difficulty: 2,
+      targetSeconds: 45,
+      sortOrder: startObsOrder + observation.length,
+    });
+  }
+
+  for (let i = 0; i < obsCount - collisionCount; i++) {
     const [refDesc, permanentMatch, disguiseChange, wrongBone] = obsFeatures[i % obsFeatures.length];
     const sector = ALBERTA_SECTORS[i % ALBERTA_SECTORS.length];
-    const prompt = `[APCAT Observation ID #${101 + i} · ${sector}] Reference BOLO Subject #${i + 1} has **${refDesc}**. Four surveillance stills are captured three weeks later. Applying APCAT forensic observation rules (immutable facial bone/ear/scar geometry vs temporary clothing/hair/accessories), which candidate matches the reference subject?`;
+    const weeks = 2 + (i % 5);
+    const prompt = `In ${sector}, a reference BOLO subject has **${refDesc}**. Four surveillance photos are captured ${weeks} weeks later. Relying on permanent facial structure rather than changeable clothing or accessories, which candidate matches the reference subject?`;
     if (!tracker.add(prompt)) continue;
     const { options, correctAnswer, distractorRationales } = buildShuffledMcq(
       [
@@ -684,10 +750,10 @@ export function generateApcatJudgementAndObservation(judgeCount, obsCount, start
     observation.push({
       id: `q_apcat_obs_${String(observation.length + 1).padStart(3, '0')}`,
       examId: 'exam_alberta_apcat',
-      sectionId: 'sec_apcat_booklet',
+      sectionId: 'sec_apcat_cognitive',
       exhibitId: null,
       questionType: 'mcq',
-      competencyTag: 'Memory & Observation',
+      competencyTag: 'Observation & Traffic',
       subSkillTag: 'Forensic Feature Identification',
       prompt,
       visualData: null,
@@ -705,7 +771,7 @@ export function generateApcatJudgementAndObservation(judgeCount, obsCount, start
   const priorityCases = [
     (i, sec) => ({
       subSkill: 'Response Priority Ordering (I–IV)',
-      prompt: `[${sec} · Priority #${100 + i}] You and your partner arrive at a volatile domestic disturbance inside a residential hallway. In what exact order should you prioritize your actions?\n• **I.** Determine the legal lease/ownership status of the apartment.\n• **II.** Ensure officer safety and secure/control the immediate physical environment.\n• **III.** Separate the involved parties to obtain independent statements.\n• **IV.** Check for immediate medical injuries or active weapons/threats.`,
+      prompt: `On patrol in ${sec} at ${['19:15', '20:40', '22:10', '23:30'][i % 4]}, you and your partner arrive at a volatile domestic disturbance inside a residential hallway. In what exact order should you prioritize your actions?\n• **I.** Determine the legal lease/ownership status of the apartment.\n• **II.** Ensure officer safety and secure/control the immediate physical environment.\n• **III.** Separate the involved parties to obtain independent statements.\n• **IV.** Check for immediate medical injuries or active weapons/threats.`,
       explanation: 'Life & officer safety first (II), immediate medical/weapon checks second (IV), separating parties for calm independent statements third (III), and background civil/lease details last (I).',
       entries: [
         { label: 'II, IV, III, I', rationale: 'Correct — Safety/Control → Medical/Threat Check → Separate Statements → Administrative details.', isCorrect: true },
@@ -716,7 +782,7 @@ export function generateApcatJudgementAndObservation(judgeCount, obsCount, start
     }),
     (i, sec) => ({
       subSkill: 'Response Priority Ordering (I–IV)',
-      prompt: `[${sec} · Collision #${200 + i}] You are first on scene at a two-car intersection crash on an icy roadway with fuel leaking near one hood and a bleeding passenger. Order your immediate priorities:\n• **I.** Sketch the collision diagram for the traffic report.\n• **II.** Request Fire/EMS and position emergency lighting/flares safely upstream (away from fuel).\n• **III.** Assist occupants away from the fuel hazard and provide immediate first aid.\n• **IV.** Collect witness phone numbers and insurance documentation.`,
+      prompt: `Responding in ${sec} at ${['07:10', '08:35', '17:20', '18:50'][i % 4]}, you are first on scene at a two-car intersection crash on an icy roadway with fuel leaking near one hood and a bleeding passenger. Order your immediate priorities:\n• **I.** Sketch the collision diagram for the traffic report.\n• **II.** Request Fire/EMS and position emergency lighting/flares safely upstream (away from fuel).\n• **III.** Assist occupants away from the fuel hazard and provide immediate first aid.\n• **IV.** Collect witness phone numbers and insurance documentation.`,
       explanation: 'Protect scene & summon Fire/EMS (II), remove victims from immediate fire hazard & render aid (III), gather witness/insurance info (IV), and complete diagrams last (I).',
       entries: [
         { label: 'II, III, IV, I', rationale: 'Correct — Emergency response/scene protection → Life rescue/first aid → Witness collection → Final diagram.', isCorrect: true },
@@ -727,7 +793,7 @@ export function generateApcatJudgementAndObservation(judgeCount, obsCount, start
     }),
     (i, sec) => ({
       subSkill: 'Response Priority Ordering (I–IV)',
-      prompt: `[${sec} · Break-In #${300 + i}] Dispatch sends you to a retail break-and-enter discovered at 06:00 hrs where the back door stands pried open and faint footsteps are still heard inside. Order your response:\n• **I.** Photograph the pried lock and collect store inventory loss lists.\n• **II.** Take cover outside, broadcast containment details, and request backup/K9.\n• **III.** Clear and secure the interior systematically with backup once containment is in place.\n• **IV.** Interview the store owner who unlocked the front entrance.`,
+      prompt: `In ${sec} at ${['04:45', '05:15', '05:50', '06:20'][i % 4]}, dispatch sends you to a retail break-and-enter where the back door stands pried open and faint footsteps are still heard inside. Order your response:\n• **I.** Photograph the pried lock and collect store inventory loss lists.\n• **II.** Take cover outside, broadcast containment details, and request backup/K9.\n• **III.** Clear and secure the interior systematically with backup once containment is in place.\n• **IV.** Interview the store owner who unlocked the front entrance.`,
       explanation: 'Never enter an active break-in solo when footsteps indicate an occupant inside: cover & request backup (II), clear safely with backup (III), interview complainant (IV), document loss/photos (I).',
       entries: [
         { label: 'II, III, IV, I', rationale: 'Correct — Containment/Backup → Coordinated Clearing → Witness Interview → Forensic/Inventory Documentation.', isCorrect: true },
@@ -743,9 +809,10 @@ export function generateApcatJudgementAndObservation(judgeCount, obsCount, start
         'you witness an off-duty colleague bragging online about looking up an ex-partner’s new address on the police database',
         'a shopkeeper hands you $200 cash found beside a stolen purse and suggests "keeping it for the detachment coffee fund since nobody will prove it was theirs"',
       ][i % 4];
+      const shift = ['day', 'evening', 'night', 'weekend'][Math.floor(i / 4) % 4];
       return {
         subSkill: 'Ethical & Professional Judgement',
-        prompt: `[${sec} · Ethics #${400 + i}] During your shift, ${ethicalCase}. What action upholds Alberta Police Act integrity standards?`,
+        prompt: `During a ${shift} shift in ${sec}, ${ethicalCase}. What action upholds Alberta Police Act integrity standards?`,
         explanation: 'Complete truthfulness, zero acceptance of gratuities/favours, strict database privacy, and full property/injury accountability are non-negotiable.',
         entries: [
           { label: 'Refuse firmly, document every factual detail transparently, and report the breach or log the property through official supervisory channels.', rationale: 'Correct — protects public trust, legal admissibility, and personal integrity.', isCorrect: true },
@@ -755,12 +822,75 @@ export function generateApcatJudgementAndObservation(judgeCount, obsCount, start
         ],
       };
     },
+    (i, sec) => {
+      const time = ['10:15', '12:40', '14:25', '16:10', '18:05'][i % 5];
+      return {
+        subSkill: 'Response Priority Ordering (I–IV)',
+        prompt: `At ${time} in ${sec}, you encounter an unconscious pedestrian lying beside a snowy bus stop while a small crowd argues over who called 911. Order your immediate actions:\n• **I.** Ask nearby shopkeepers whether exterior cameras recorded the fall.\n• **II.** Assess scene safety, check breathing/pulse, and call EMS immediately.\n• **III.** Administer appropriate first aid and keep the patient warm while clearing space.\n• **IV.** Obtain witness contact details once EMS assumes patient care.`,
+        explanation: 'Scene safety & immediate life-saving assessment/EMS activation (II) come first, followed by active first aid (III), witness details once stabilized (IV), and follow-up CCTV canvassing (I).',
+        entries: [
+          { label: 'II, III, IV, I', rationale: 'Correct — Safety/EMS → First Aid → Witness Contacts → CCTV Follow-up.', isCorrect: true },
+          { label: 'I, II, III, IV', rationale: 'Checking shop cameras before checking breathing risks a preventable fatality.', isCorrect: false },
+          { label: 'IV, III, II, I', rationale: 'Collecting witness names before rendering medical aid violates duty of care.', isCorrect: false },
+          { label: 'III, IV, I, II', rationale: 'Delays summoning EMS until after canvassing.', isCorrect: false },
+        ],
+      };
+    },
+    (i, sec) => {
+      const time = ['20:05', '21:30', '22:45', '00:15', '01:50'][i % 5];
+      return {
+        subSkill: 'Response Priority Ordering (I–IV)',
+        prompt: `During a ${time} foot patrol in ${sec}, a distressed parent flags you down because their 5-year-old wandered out of a crowded festival tent three minutes ago. Order your priorities:\n• **I.** File the written administrative closure memo at the detachment.\n• **II.** Obtain a crisp physical/clothing description and broadcast an immediate missing-child alert to all units and event security.\n• **III.** Coordinate immediate perimeter checks of exits, water hazards, and nearby vehicles.\n• **IV.** Reunite the child safely, confirm medical welfare, and document key details.`,
+        explanation: 'Fast accurate broadcast (II) mobilizes every unit immediately, perimeter/hazard sweep (III) prevents exit or harm, safe reunification/welfare check (IV) follows, and admin closure (I) comes last.',
+        entries: [
+          { label: 'II, III, IV, I', rationale: 'Correct — Immediate Description Broadcast → Perimeter/Hazard Search → Safe Reunification → Admin Memo.', isCorrect: true },
+          { label: 'I, II, III, IV', rationale: 'Writing admin memos before searching wastes the critical first minutes.', isCorrect: false },
+          { label: 'III, I, II, IV', rationale: 'Searching alone without broadcasting the description delays wider containment.', isCorrect: false },
+          { label: 'IV, III, II, I', rationale: 'Reunification cannot occur before broadcasting and searching.', isCorrect: false },
+        ],
+      };
+    },
+    (i, sec) => {
+      const time = ['08:20', '11:05', '13:45', '15:30', '17:55'][i % 5];
+      const situation = [
+        'a driver stopped for speeding insists they are rushing to an emergency room with a child having a severe allergic reaction',
+        'two business owners are shouting over a shared snow-removal boundary while customers struggle to enter',
+        'a transit rider refuses to leave a bus at the final terminal and appears disoriented in -18°C cold',
+        'a teenager caught shoplifting groceries appears terrified and begs you not to call their guardian',
+      ][i % 4];
+      return {
+        subSkill: 'Discretion & Community Safety Judgement',
+        prompt: `At ${time} in ${sec}, you respond where ${situation}. What response best reflects sound Alberta police judgement?`,
+        explanation: 'Sound policing prioritizes immediate health/safety verification first, applies calm de-escalation, and follows lawful proportional procedures.',
+        entries: [
+          { label: 'Verify immediate medical or personal safety first, de-escalate calmly, summon EMS or support services if needed, and resolve the matter lawfully and proportionately.', rationale: 'Correct — prioritizes human safety, calm de-escalation, and lawful accountability.', isCorrect: true },
+          { label: 'Issue maximum punitive fines immediately without assessing safety or context.', rationale: 'Rigid enforcement that ignores immediate medical or humanitarian risk.', isCorrect: false },
+          { label: 'Walk away to avoid getting involved in a messy public situation.', rationale: 'Neglects core duty of care and public-safety mandate.', isCorrect: false },
+          { label: 'Use loud intimidating commands right away to force instant obedience.', rationale: 'Unnecessary escalation that increases fear and confrontation.', isCorrect: false },
+        ],
+      };
+    },
+    (i, sec) => {
+      const time = ['02:10', '03:25', '04:05', '23:15', '01:40'][i % 5];
+      return {
+        subSkill: 'Response Priority Ordering (I–IV)',
+        prompt: `At ${time} in ${sec}, you spot a commercial dumpster fire burning beside a wood-frame apartment stairwell with smoke drifting into ground-floor windows. Order your immediate priorities:\n• **I.** Canvass nearby alleyways for arson witnesses and discarded accelerants.\n• **II.** Radio Fire Department immediately and alert/evacuate endangered apartment residents.\n• **III.** Establish a safe perimeter to keep bystanders clear of smoke and incoming fire trucks.\n• **IV.** Assist Fire investigators with initial timeline notes once the blaze is controlled.`,
+        explanation: 'Life safety and Fire dispatch (II) come first, scene perimeter for emergency apparatus (III) second, preserving witness/investigative facts (IV) and follow-up canvassing (I) afterward.',
+        entries: [
+          { label: 'II, III, IV, I', rationale: 'Correct — Summon Fire & Evacuate → Perimeter Access → Support Fire Investigation → Follow-up Canvass.', isCorrect: true },
+          { label: 'I, II, III, IV', rationale: 'Searching alleys for clues while residents breathe smoke endangers lives.', isCorrect: false },
+          { label: 'III, IV, II, I', rationale: 'Delays summoning Fire and evacuating residents.', isCorrect: false },
+          { label: 'IV, I, III, II', rationale: 'Completely reverses life-safety emergency order.', isCorrect: false },
+        ],
+      };
+    },
   ];
 
   let jIter = 0;
-  while (judgement.length < judgeCount && jIter < judgeCount * 4) {
-    const sec = ALBERTA_SECTORS[jIter % ALBERTA_SECTORS.length];
-    const item = priorityCases[jIter % priorityCases.length](jIter, sec);
+  while (judgement.length < judgeCount && jIter < judgeCount * 8) {
+    const k = Math.floor(jIter / priorityCases.length);
+    const sec = ALBERTA_SECTORS[(jIter + k * 5) % ALBERTA_SECTORS.length];
+    const item = priorityCases[jIter % priorityCases.length](k, sec);
     jIter++;
     if (!tracker.add(item.prompt)) continue;
     const { options, correctAnswer, distractorRationales } = buildShuffledMcq(item.entries, rng);
@@ -793,10 +923,10 @@ export function generateEthosReadingPassages(count, startOrder, rng, tracker) {
   const results = [];
   const topics = [
     (i, ag) => {
-      const mins = 15 + (i % 4) * 5;
+      const mins = 15 + ((i + Math.floor(i / 12)) % 6) * 5;
       const passage = `${ag} Directive 2026-${10 + (i % 80)} establishes procedures for Found Property Intake. Officers receiving found personal items valued above $100 CAD must seal the exhibit inside a tamper-evident pouch, issue a serialized pink receipt to the finder, and enter the item into the Evidence Management System before end of shift. Perishable food items and hazardous compressed canisters are excluded from vault storage and must be photographed, documented in the occurrence log, and disposed of per municipal hazmat rules within ${mins} minutes of intake.`;
       return {
-        prompt: `[ETHOS Reading Comprehension #${101 + i}] Based strictly on the directive excerpt, which procedure applies when a citizen turns in a found sealed canister of camping propane fuel?`,
+        prompt: `Read the ${ag} Found Property Directive (${mins}-minute hazmat window). Which procedure applies when a citizen turns in a found sealed canister of camping propane fuel?`,
         passage,
         explanation: `Hazardous compressed canisters are explicitly excluded from vault storage and must be photographed, logged, and disposed of per municipal hazmat rules within ${mins} minutes.`,
         entries: [
@@ -808,10 +938,10 @@ export function generateEthosReadingPassages(count, startOrder, rng, tracker) {
       };
     },
     (i, ag) => {
-      const radiusM = 100 + (i % 5) * 50;
+      const radiusM = 100 + ((i + Math.floor(i / 12)) % 6) * 50;
       const passage = `Under ${ag} Missing Persons Protocol (Tier 1 High-Risk), any report involving a missing child under age 12 or an adult with documented dementia triggers an immediate perimeter search within ${radiusM} metres of the last confirmed sighting before expanding outward. Patrol units must verify residence interiors—including closets, crawlspaces, parked vehicles, and fenced backyards—even when relatives insist they already checked. Media photo releases require next-of-kin verification unless an Inspector authorizes an emergency public-safety override.`;
       return {
-        prompt: `[ETHOS Reading Comprehension #${201 + i}] A frantic family member reports their 7-year-old missing from a park bench and says, "Don’t bother checking our unlocked minivan or home closets, I already looked twice." What does the protocol strictly require?`,
+        prompt: `Under the ${ag} Tier 1 Missing Persons Protocol (${radiusM} m perimeter), a frantic family member reports their 7-year-old missing from a park bench and says, "Don’t bother checking our unlocked minivan or home closets, I already looked twice." What does the protocol strictly require?`,
         passage,
         explanation: `Tier 1 High-Risk applies (child under 12), requiring officers to physically verify interiors, closets, and parked vehicles within the initial ${radiusM} m perimeter even when relatives already checked.`,
         entries: [
@@ -823,10 +953,10 @@ export function generateEthosReadingPassages(count, startOrder, rng, tracker) {
       };
     },
     (i, ag) => {
-      const retentionDays = 30 + (i % 4) * 15;
+      const retentionDays = 30 + ((i + Math.floor(i / 12)) % 6) * 15;
       const passage = `${ag} Body-Worn Video Policy Section 4 requires officers to activate recording immediately upon dispatch to any call for service, traffic stop, or investigative detention. Officers must verbally advise citizens they are being recorded as soon as practical and safe. Recordings classified as "Non-Evidentiary Routine" are purged automatically after ${retentionDays} days, whereas footage linked to any arrest, use-of-force incident, or formal public complaint is locked permanently under Crown disclosure retention.`;
       return {
-        prompt: `[ETHOS Reading Comprehension #${301 + i}] An officer records a routine traffic warning where the driver later files a formal conduct complaint on Day 12. According to Section 4, what must happen to that video recording?`,
+        prompt: `Under the ${ag} Body-Worn Video Policy (${retentionDays}-day routine retention), an officer records a routine traffic warning and the driver files a formal conduct complaint on Day 12. What must happen to that recording?`,
         passage,
         explanation: 'Any footage linked to a formal public complaint moves out of the routine purge schedule and is locked under Crown disclosure retention.',
         entries: [
@@ -837,12 +967,58 @@ export function generateEthosReadingPassages(count, startOrder, rng, tracker) {
         ],
       };
     },
+    (i, ag) => {
+      const holdHrs = [12, 24, 36, 48, 72][(i + Math.floor(i / 12)) % 5];
+      const passage = `${ag} Vehicle Impound Directive Section 7 states that whenever a driver refuses a lawful roadside breath demand, the vehicle must be impounded at an approved municipal tow yard for an initial ${holdHrs}-hour administrative hold. Officers must complete an itemized inventory of visible valuables inside the passenger cabin before the tow truck hooks up, sign the carbon-copy tow slip, and hand the pink driver copy to the motorist (or place it inside their personal property locker if lodged in cells).`;
+      return {
+        prompt: `Under ${ag} Vehicle Impound Directive Section 7 (${holdHrs}-hour hold), what must the officer complete BEFORE the tow truck hooks up the impounded vehicle?`,
+        passage,
+        explanation: 'Section 7 explicitly requires completing an itemized inventory of visible cabin valuables BEFORE the tow truck hooks up.',
+        entries: [
+          { label: 'Complete an itemized inventory of visible valuables inside the passenger cabin and sign the tow slip.', rationale: 'Correct — directly mandated prior to hook-up to protect property accountability.', isCorrect: true },
+          { label: `Wait ${holdHrs} hours at the impound yard before filling out any inventory paperwork.`, rationale: 'Violates the pre-hookup inventory mandate.', isCorrect: false },
+          { label: 'Discard the pink driver copy if the motorist is lodged in holding cells.', rationale: 'Contradicts the rule requiring placement inside their personal property locker.', isCorrect: false },
+          { label: 'Allow a sober passenger to remove items without logging anything on the tow slip.', rationale: 'Fails the itemized documentation rule.', isCorrect: false },
+        ],
+      };
+    },
+    (i, ag) => {
+      const checkMin = [10, 15, 20, 25, 30][(i + Math.floor(i / 12)) % 5];
+      const passage = `${ag} Detention Cell Welfare Policy requires jail guards and arresting officers to conduct physical visual well-being checks of every intoxicated or medically flagged detainee at least once every ${checkMin} minutes, confirming unobstructed chest rise and clear responsiveness rather than relying solely on overhead CCTV monitors. Any sudden vomiting, slurred deterioration, or unresponsiveness requires an immediate paramedic call and direct transfer to hospital clearance before continuing booking.`;
+      return {
+        prompt: `Under ${ag} Detention Cell Welfare Policy (${checkMin}-minute check cycle), a guard notices an intoxicated detainee lying motionless on CCTV. What does the policy strictly require?`,
+        passage,
+        explanation: `Guards may NEVER rely solely on CCTV; they must conduct physical visual checks every ${checkMin} minutes confirming chest rise/responsiveness and summon paramedics immediately upon unresponsiveness.`,
+        entries: [
+          { label: 'Conduct an immediate in-person physical check of breathing and responsiveness, and summon paramedics right away if unresponsive.', rationale: 'Correct — follows both the in-person physical verification and immediate EMS rules.', isCorrect: true },
+          { label: `Zoom in on the overhead CCTV camera and wait another ${checkMin} minutes to see if they move.`, rationale: 'Explicitly violates the rule forbidding sole reliance on CCTV.', isCorrect: false },
+          { label: 'Finish administrative booking paperwork first before checking the cell.', rationale: 'Endangers detainee life and violates immediate medical response policy.', isCorrect: false },
+          { label: 'Ask another detainee in the adjacent cell to shout at them.', rationale: 'Unsafe and violates physical welfare-check standards.', isCorrect: false },
+        ],
+      };
+    },
+    (i, ag) => {
+      const reviewHrs = [2, 4, 6, 8, 12][(i + Math.floor(i / 12)) % 5];
+      const passage = `${ag} Mental Health Act Section 28 Protocol states that when an officer apprehends a person acting in a manner likely to endanger their own safety or that of others, the officer must transport the person directly to a designated emergency hospital physician for assessment—never to a criminal holding cell unless extreme violence prevents safe hospital transit. The officer must remain with the patient until formal triage handover is signed, and submit the written MHA Apprehension Report within ${reviewHrs} hours of release from the hospital.`;
+      return {
+        prompt: `According to the ${ag} Mental Health Act Section 28 Protocol (${reviewHrs}-hour report window), where must an officer transport a non-violent individual apprehended in acute crisis?`,
+        passage,
+        explanation: `Under Section 28 Protocol, non-violent individuals apprehended in mental-health crisis must be transported directly to a designated emergency hospital physician, with the officer staying until signed triage handover.`,
+        entries: [
+          { label: `Directly to a designated emergency hospital physician, remaining until signed triage handover and filing the report within ${reviewHrs} hours.`, rationale: 'Correct — follows every clinical handover and reporting requirement.', isCorrect: true },
+          { label: 'To a criminal detention cell overnight until morning court opens.', rationale: 'Directly violates the ban on using holding cells for non-violent MHA apprehensions.', isCorrect: false },
+          { label: 'Drop them off at the hospital curb and leave immediately to return to patrol.', rationale: 'Violates the rule requiring the officer to stay until signed triage handover.', isCorrect: false },
+          { label: 'Drive them home without medical assessment once they calm down briefly.', rationale: 'Fails mandatory physician assessment under Section 28.', isCorrect: false },
+        ],
+      };
+    },
   ];
 
   let iter = 0;
-  while (results.length < count && iter < count * 4) {
-    const ag = BC_AGENCIES[iter % BC_AGENCIES.length];
-    const item = topics[iter % topics.length](iter, ag);
+  while (results.length < count && iter < count * 8) {
+    const k = Math.floor(iter / topics.length);
+    const ag = BC_AGENCIES[(iter + k * 5) % BC_AGENCIES.length];
+    const item = topics[iter % topics.length](k, ag);
     iter++;
     if (!tracker.add(item.prompt)) continue;
     const { options, correctAnswer, distractorRationales } = buildShuffledMcq(item.entries, rng);

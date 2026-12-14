@@ -823,6 +823,19 @@ const GRAMMAR_LOCATIONS = [
 
 const GRAMMAR_TIMES = ['01:15', '02:40', '06:25', '09:10', '11:45', '14:30', '16:50', '19:20', '21:35', '23:05'];
 
+const GRAMMAR_CITIES = [
+  'Toronto', 'Ottawa', 'Hamilton', 'London', 'Kingston', 'Windsor', 'Mississauga', 'Kitchener',
+  'Vancouver', 'Surrey', 'Victoria', 'Burnaby', 'Kelowna', 'Abbotsford',
+  'Calgary', 'Edmonton', 'Red Deer', 'Lethbridge', 'Medicine Hat', 'Grande Prairie',
+  'Winnipeg', 'Saskatoon', 'Regina', 'Halifax', 'Moncton', 'Montréal', 'Québec City',
+];
+
+const GRAMMAR_DATES = [
+  'January 14', 'February 3', 'February 19', 'March 7', 'March 22', 'April 5', 'April 18',
+  'May 9', 'May 27', 'June 11', 'July 4', 'July 21', 'August 8', 'August 29',
+  'September 12', 'October 2', 'October 19', 'November 6', 'November 24', 'December 10',
+];
+
 export function generateGrammarEditingQuestions({
   examId,
   sectionId,
@@ -838,19 +851,36 @@ export function generateGrammarEditingQuestions({
   const officers = GRAMMAR_SUBJECTS[0];
   const witnesses = GRAMMAR_SUBJECTS[1];
   const suspects = GRAMMAR_SUBJECTS[2];
+  const examOffset =
+    {
+      exam_oacp_sspo: 0,
+      exam_cbsa_otee: 137,
+      exam_alberta_apcat: 271,
+      exam_bc_ethos: 419,
+      exam_rcmp_oea: 563,
+    }[examId] ?? 0;
+  const docName =
+    style === 'cbsa'
+      ? 'CBSA inspection log'
+      : examId === 'exam_bc_ethos'
+        ? 'BC patrol report'
+        : examId === 'exam_alberta_apcat'
+          ? 'Alberta occurrence report'
+          : 'Ontario incident report';
 
-  // 14 distinct grammar/report-editing rule generators (zero repetitive single pattern!)
+  // 10 crisp Canadian grammar/report-editing rule generators (zero bracket tags, genuine draft-editing prompts!)
   const ruleBuilders = [
     // 1. Pronoun Case (Subject vs Object: "Officer X and I" vs "Me and Officer X")
     (i) => {
-      const off = officers[i % officers.length];
-      const loc = GRAMMAR_LOCATIONS[i % GRAMMAR_LOCATIONS.length];
-      const time = GRAMMAR_TIMES[i % GRAMMAR_TIMES.length];
+      const k = i + examOffset;
+      const off = officers[k % officers.length];
+      const loc = GRAMMAR_LOCATIONS[(k + Math.floor(k / officers.length)) % GRAMMAR_LOCATIONS.length];
+      const time = GRAMMAR_TIMES[(k * 3 + Math.floor(k / 16)) % GRAMMAR_TIMES.length];
       const action = [
         'secured the perimeter', 'interviewed both eyewitnesses', 'inspected the commercial manifest',
         'photographed the damaged lock', 'escorted the injured pedestrian to EMS', 'logged the seized electronics',
-      ][i % 6];
-      const prompt = `Select the grammatically correct, court-ready sentence for an official ${style === 'cbsa' ? 'CBSA inspection log' : 'incident report'} (Item #${i + 1}):`;
+      ][k % 6];
+      const prompt = `Review these draft sentences for ${off}’s ${time} ${docName} ${loc}. Which option uses pronouns accurately?`;
       return {
         subSkill: 'Pronoun Case & Subject Form',
         prompt,
@@ -882,6 +912,7 @@ export function generateGrammarEditingQuestions({
 
     // 2. Subject-Verb Agreement ("Neither of the two...", "Each of the...", "The list of items...")
     (i) => {
+      const k = i + examOffset;
       const subjPairs = [
         ['Neither of the two responding officers', 'was', 'were', 'injured during the foot pursuit'],
         ['Each of the four seized containers', 'was', 'were', 'sealed with tamper-evident tape'],
@@ -891,12 +922,15 @@ export function generateGrammarEditingQuestions({
         ['Neither the driver nor the passenger', 'was', 'were', 'carrying valid identification'],
         ['Each of the patrol cruisers', 'requires', 'require', 'a calibrated radar check before shift'],
         ['The chain of custody for all exhibits', 'remains', 'remain', 'intact and verified'],
+        ['Every box of recovered electronics', 'has', 'have', 'been logged by serial number'],
+        ['The supervisor of both inspection teams', 'reviews', 'review', 'each entry before midnight'],
       ];
-      const [subj, rightV, wrongV, rest] = subjPairs[i % subjPairs.length];
-      const loc = GRAMMAR_LOCATIONS[(i * 3) % GRAMMAR_LOCATIONS.length];
+      const [subj, rightV, wrongV, rest] = subjPairs[k % subjPairs.length];
+      const loc = GRAMMAR_LOCATIONS[(k * 3 + Math.floor(k / 10)) % GRAMMAR_LOCATIONS.length];
+      const date = GRAMMAR_DATES[(k * 5 + Math.floor(k / 18)) % GRAMMAR_DATES.length];
       return {
         subSkill: 'Subject-Verb Agreement',
-        prompt: `Which sentence demonstrates accurate subject-verb agreement for official ${style === 'cbsa' ? 'border documentation' : 'police reporting'}?`,
+        prompt: `For a ${docName} filed on ${date} ${loc}, which sentence uses correct subject-verb agreement?`,
         explanation: `"${subj}" is grammatically singular, so it requires the singular verb "${rightV}" (not "${wrongV}").`,
         entries: [
           {
@@ -1023,11 +1057,13 @@ export function generateGrammarEditingQuestions({
           '"past" is a preposition indicating movement beyond; "passed" is the past-tense verb.',
         ],
       ];
-      const [pairName, good, b1, b2, b3, rule] = pairs[i % pairs.length];
-      const ctxTag = ['Shift Report', 'Court Disclosure', 'Border Log', 'Watch Briefing'][i % 4];
+      const k = i + examOffset;
+      const [pairName, good, b1, b2, b3, rule] = pairs[k % pairs.length];
+      const city = GRAMMAR_CITIES[(k + Math.floor(k / pairs.length) * 3) % GRAMMAR_CITIES.length];
+      const date = GRAMMAR_DATES[(k * 3 + Math.floor(k / pairs.length)) % GRAMMAR_DATES.length];
       return {
         subSkill: `Confusable Words (${pairName})`,
-        prompt: `[${ctxTag} · Case #${100 + i}] Choose the sentence that uses "${pairName}" accurately:`,
+        prompt: `While editing a ${docName} from ${city} (${date}), choose the sentence that uses "${pairName}" accurately:`,
         explanation: rule,
         entries: [
           { label: good, rationale: `Correct — ${rule}`, isCorrect: true },
@@ -1040,8 +1076,10 @@ export function generateGrammarEditingQuestions({
 
     // 4. Apostrophes: Plurals vs Possessives (major BC ETHOS Module 4 & OACP staple!)
     (i) => {
-      const off = officers[i % officers.length];
-      const loc = GRAMMAR_LOCATIONS[(i * 2) % GRAMMAR_LOCATIONS.length];
+      const k = i + examOffset;
+      const off = officers[k % officers.length];
+      const loc = GRAMMAR_LOCATIONS[(k * 2 + Math.floor(k / officers.length)) % GRAMMAR_LOCATIONS.length];
+      const date = GRAMMAR_DATES[(k * 5 + Math.floor(k / 12)) % GRAMMAR_DATES.length];
       const nouns = [
         ['witnesses', "witness's", 'officers', "officer's", 'statements'],
         ['drivers', "driver's", 'inspectors', "inspector's", 'licences'],
@@ -1049,10 +1087,10 @@ export function generateGrammarEditingQuestions({
         ['residents', "resident's", 'supervisors', "supervisor's", 'complaints'],
         ['passengers', "passenger's", 'agents', "agent's", 'passports'],
       ];
-      const [pl1, poss1, pl2, poss2, items] = nouns[i % nouns.length];
+      const [pl1, poss1, pl2, poss2, items] = nouns[k % nouns.length];
       return {
         subSkill: 'Apostrophes (Plurals vs Possessives)',
-        prompt: `Select the sentence with completely accurate plural and possessive apostrophe usage (Report #${200 + i}):`,
+        prompt: `Review ${off}’s ${date} ${docName} ${loc}. Which sentence uses plural and possessive apostrophes correctly?`,
         explanation: `Simple plurals ("two ${pl1}", "${pl2}") never take apostrophes; singular possession ("${off}’s") requires ’s.`,
         entries: [
           {
@@ -1081,6 +1119,7 @@ export function generateGrammarEditingQuestions({
 
     // 5. Dangling & Misplaced Modifiers (CBSA Writing & OACP Grammar staple!)
     (i) => {
+      const k = i + examOffset;
       const mods = [
         [
           'After inspecting the cargo container, the officer discovered three undeclared crates.',
@@ -1119,10 +1158,12 @@ export function generateGrammarEditingQuestions({
           'While running south through the garage, the suspect’s key fob fell loudly.',
         ],
       ];
-      const [good, d1, d2, d3] = mods[i % mods.length];
+      const [good, d1, d2, d3] = mods[k % mods.length];
+      const city = GRAMMAR_CITIES[(k * 2 + Math.floor(k / mods.length)) % GRAMMAR_CITIES.length];
+      const date = GRAMMAR_DATES[(k * 7 + Math.floor(k / 10)) % GRAMMAR_DATES.length];
       return {
         subSkill: 'Dangling & Misplaced Modifiers',
-        prompt: `[Editing Drill #${300 + i}] Choose the sentence that eliminates dangling modifiers and communicates clearly:`,
+        prompt: `An officer in ${city} (${date}) drafted this sentence for a ${docName}:\n"${d1}"\n\nWhich revision eliminates the dangling modifier cleanly?`,
         explanation: 'An introductory participial phrase must be followed immediately by the person performing that action.',
         entries: [
           { label: good, rationale: 'Correct — the actor immediately follows the introductory phrase.', isCorrect: true },
@@ -1135,13 +1176,15 @@ export function generateGrammarEditingQuestions({
 
     // 6. Comma Splices & Run-On Sentences
     (i) => {
-      const off = officers[(i + 1) % officers.length];
-      const wit = witnesses[i % witnesses.length];
-      const time = GRAMMAR_TIMES[(i + 2) % GRAMMAR_TIMES.length];
+      const k = i + examOffset;
+      const off = officers[(k + 1) % officers.length];
+      const wit = witnesses[(k + Math.floor(k / officers.length)) % witnesses.length];
+      const time = GRAMMAR_TIMES[(k + 2) % GRAMMAR_TIMES.length];
+      const city = GRAMMAR_CITIES[(k * 3 + Math.floor(k / 8)) % GRAMMAR_CITIES.length];
       const good = `At ${time} hours, ${off} interviewed ${wit}; however, no surveillance footage covered the rear alley.`;
       return {
         subSkill: 'Comma Splices & Clause Joining',
-        prompt: `[Report Mechanics #${400 + i}] Select the sentence free of comma splices and run-on errors:`,
+        prompt: `Edit ${off}’s ${time} ${docName} from ${city} to eliminate comma splices and run-on errors:`,
         explanation: 'Two independent clauses joined by a conjunctive adverb ("however") require a semicolon before "however" and a comma after it.',
         entries: [
           {
@@ -1170,6 +1213,7 @@ export function generateGrammarEditingQuestions({
 
     // 7. Plain-Language Conciseness & Eliminating Redundancy (CBSA OTEE Writing Core!)
     (i) => {
+      const k = i + examOffset;
       const pairs = [
         [
           'The inspector reviewed the declaration and referred the vehicle to secondary inspection.',
@@ -1208,10 +1252,12 @@ export function generateGrammarEditingQuestions({
           'The suspect dropped the crowbar, and he did not put up no resistance when surrendering.',
         ],
       ];
-      const [good, b1, b2, b3] = pairs[i % pairs.length];
+      const [good, b1, b2, b3] = pairs[k % pairs.length];
+      const city = GRAMMAR_CITIES[(k + Math.floor(k / pairs.length) * 5) % GRAMMAR_CITIES.length];
+      const date = GRAMMAR_DATES[(k * 3 + Math.floor(k / 7)) % GRAMMAR_DATES.length];
       return {
         subSkill: 'Plain-Language Clarity & Conciseness',
-        prompt: `[Plain-Language Standard #${500 + i}] Which sentence communicates the operational fact most clearly and concisely?`,
+        prompt: `Rewrite this wordy ${docName} draft from ${city} (${date}) into crisp plain language:\n"${b1}"`,
         explanation: 'Plain-language government and police writing favours active verbs and eliminates wordy padding ("at this point in time", "due to the fact that", "various different").',
         entries: [
           { label: good, rationale: 'Correct — crisp active voice, zero filler or redundancy.', isCorrect: true },
@@ -1224,6 +1270,7 @@ export function generateGrammarEditingQuestions({
 
     // 8. Objective vs Biased / Speculative Reporting (ETHOS Mod 4 & OACP Writing!)
     (i) => {
+      const k = i + examOffset;
       const cases = [
         [
           'The driver spoke in a raised voice, paced beside the door, and declined to provide his registration twice.',
@@ -1250,10 +1297,12 @@ export function generateGrammarEditingQuestions({
           'Video proves the young hoodlum planned the robbery for weeks before smashing the glass.',
         ],
       ];
-      const [good, b1, b2, b3] = cases[i % cases.length];
+      const [good, b1, b2, b3] = cases[k % cases.length];
+      const city = GRAMMAR_CITIES[(k * 5 + Math.floor(k / cases.length)) % GRAMMAR_CITIES.length];
+      const date = GRAMMAR_DATES[(k * 7 + Math.floor(k / 5)) % GRAMMAR_DATES.length];
       return {
         subSkill: 'Objective Non-Biased Reporting',
-        prompt: `[Court-Admissible Tone #${600 + i}] Select the report entry that states strictly observable facts without bias or speculation:`,
+        prompt: `Replace this biased ${docName} entry from ${city} (${date}) with strictly objective, court-admissible facts:\n"${b1}"`,
         explanation: 'Court-ready reports document observable sensory facts, measurements, and attributed statements—never assumptions about motive, character, or guilt.',
         entries: [
           { label: good, rationale: 'Correct — concrete, observable, neutral, and defensible in court.', isCorrect: true },
@@ -1266,12 +1315,14 @@ export function generateGrammarEditingQuestions({
 
     // 9. Active Voice & Direct Attribution
     (i) => {
-      const off = officers[(i + 2) % officers.length];
-      const sus = suspects[i % suspects.length];
-      const loc = GRAMMAR_LOCATIONS[(i + 4) % GRAMMAR_LOCATIONS.length];
+      const k = i + examOffset;
+      const off = officers[(k + 2) % officers.length];
+      const sus = suspects[(k + Math.floor(k / officers.length)) % suspects.length];
+      const loc = GRAMMAR_LOCATIONS[(k + 4 + Math.floor(k / 12)) % GRAMMAR_LOCATIONS.length];
+      const time = GRAMMAR_TIMES[(k * 3) % GRAMMAR_TIMES.length];
       return {
         subSkill: 'Active Voice in Incident Logs',
-        prompt: `[Active Voice Edit #${700 + i}] Choose the strongest active-voice revision for a formal report:`,
+        prompt: `Convert this passive ${time} ${docName} entry into clear active voice identifying ${off}:\n"A Charter Section 10(b) caution was given to ${sus} ${loc}."`,
         explanation: 'Active voice ("Officer X cautioned the suspect") clearly identifies who performed each legal action, eliminating ambiguity during cross-examination.',
         entries: [
           {
@@ -1300,6 +1351,7 @@ export function generateGrammarEditingQuestions({
 
     // 10. Verb Tense Consistency & Irregular Past Participles (saw/seen, went/gone, began/begun, ran/run)
     (i) => {
+      const k = i + examOffset;
       const verbs = [
         ['saw', 'seen', 'the suspect climb the loading dock'],
         ['began', 'begun', 'collecting witness contact numbers immediately'],
@@ -1308,11 +1360,13 @@ export function generateGrammarEditingQuestions({
         ['spoke', 'spoken', 'calmly with the distraught store clerk'],
         ['drove', 'driven', 'slowly past the closed construction zone'],
       ];
-      const [rightV, wrongV, pred] = verbs[i % verbs.length];
-      const off = officers[(i + 3) % officers.length];
+      const [rightV, wrongV, pred] = verbs[k % verbs.length];
+      const off = officers[(k + 3 + Math.floor(k / verbs.length)) % officers.length];
+      const city = GRAMMAR_CITIES[(k * 2 + Math.floor(k / 6)) % GRAMMAR_CITIES.length];
+      const time = GRAMMAR_TIMES[(k + 5) % GRAMMAR_TIMES.length];
       return {
         subSkill: 'Verb Tense & Irregular Verbs',
-        prompt: `[Verb Accuracy #${800 + i}] Identify the sentence using proper simple past tense and consistent verb forms:`,
+        prompt: `Correct the verb tense error in ${off}’s ${time} ${docName} (${city}):\n"${off} ${wrongV} ${pred} and immediately updated dispatch by radio."`,
         explanation: `Simple past tense requires "${rightV}" without an auxiliary verb; "${wrongV}" is a past participle requiring "had/has/have".`,
         entries: [
           {
@@ -1408,18 +1462,18 @@ export function generateEthosWitnessSummaries(count, startOrder, rng, tracker) {
 
   for (let i = 0; i < count; i++) {
     const st = streets[i % streets.length];
-    const store = stores[(i * 3) % stores.length];
-    const [susFull] = suspects[i % suspects.length];
-    const [actFull] = actions[(i * 2) % actions.length];
-    const esc = escapes[i % escapes.length];
+    const store = stores[(i + Math.floor(i / streets.length)) % stores.length];
+    const [susFull] = suspects[(i + Math.floor(i / 15)) % suspects.length];
+    const [actFull] = actions[(i * 2 + Math.floor(i / 10)) % actions.length];
+    const esc = escapes[(i + Math.floor(i / 20)) % escapes.length];
     const fluff = fluffPhrases[i % fluffPhrases.length];
-    const time = times[i % times.length];
-    const date = dates[(i * 3) % dates.length];
+    const time = times[(i * 7 + Math.floor(i / 20)) % times.length];
+    const date = dates[(i * 3 + Math.floor(i / 10)) % dates.length];
 
     const passageText = `"${fluff} Anyway, on ${date} at around ${time} hours, I was standing outside the ${store} on ${st} when I clearly saw a ${susFull}. They ${actFull}, and right after that they took off ${esc}. I really hope the judges throw the book at them!"`;
-    const prompt = `Review the raw witness statement (Case #W-${String(i + 1).padStart(3, '0')}). Which single-paragraph summary best meets BC ETHOS Module 3 standards (accurate Who, What, When, Where, How — zero fluff or bias)?`;
+    const prompt = `Review the raw witness statement recorded on ${date} at ${time} outside the ${store} on ${st}. Which single-paragraph summary best meets BC ETHOS Module 3 standards (accurate Who, What, When, Where, How — zero fluff or bias)?`;
 
-    if (!tracker.add(prompt + passageText.slice(0, 40))) continue;
+    if (!tracker.add(prompt)) continue;
 
     const correctLabel = `On ${date} at approximately ${time} hours outside the ${store} on ${st}, a ${susFull} ${actFull} before fleeing ${esc}.`;
     const wrongFluff = `During heavy rain and after a late bus on ${date}, a disrespectful ${susFull} ${actFull} on ${st} and deserves strict sentencing.`;
@@ -1491,16 +1545,25 @@ export function generateVocabQuestions({
 }) {
   const results = [];
   const pool = shuffle(VOCAB_BANK, rng);
+  const examStemBuilders = {
+    exam_oacp_sspo: (word, sentence) =>
+      `Read the Ontario incident report sentence:\n"${sentence}"\n\nIn this context, "${word.toLowerCase()}" most nearly means:`,
+    exam_cbsa_otee: (word, sentence) =>
+      `Read this border inspection note:\n"${sentence}"\n\nWhich option is closest in meaning to "${word}"?`,
+    exam_rcmp_oea: (word, sentence) =>
+      `In an RCMP operational briefing, you read:\n"${sentence}"\n\nWhat is the closest meaning of "${word}"?`,
+    exam_alberta_apcat: (word, sentence) =>
+      `Review this Alberta police report excerpt:\n"${sentence}"\n\nWhich definition best matches "${word.toLowerCase()}"?`,
+    exam_bc_ethos: (word, sentence) =>
+      `From a BC municipal patrol report:\n"${sentence}"\n\nChoose the option closest in meaning to "${word}":`,
+  };
+  const buildStem = examStemBuilders[examId] ?? ((word, sentence) => `${sentence}\n\nIn this context, "${word.toLowerCase()}" most nearly means:`);
+
   let idx = 0;
   while (results.length < count && idx < count * 4) {
     const entry = pool[(idx + offset) % pool.length];
     const [word, sentence, corr, d1, d2, d3] = entry;
-    const stemVariant = idx % 2 === 0
-      ? `${sentence}\n\nIn this context, "${word.toLowerCase()}" most nearly means:`
-      : `Read the official report excerpt:\n"${sentence}"\n\nWhich option is closest in meaning to "${word}"?`;
-    const prompt = tracker.has(stemVariant)
-      ? `[${examId.replace('exam_', '').toUpperCase()} Vocab #${offset + idx + 1}] ${stemVariant}`
-      : stemVariant;
+    const prompt = buildStem(word, sentence);
     idx++;
     if (!tracker.add(prompt)) continue;
 

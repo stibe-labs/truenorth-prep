@@ -5,8 +5,8 @@
 //  3) Client Service Orientation: 5-Option MOST Effective & LEAST Effective Inter-Unit & Traveller SJTs
 //  4) Writing Skills: Scrambled Sentence Unscrambling + Positional Letter Codes, 5-Word Synonym Pairs, Plain-Language Editing
 import { generateGrammarEditingQuestions } from './lexicon-and-grammar.mjs';
-import { generateCbsaReasoningQuestions } from './quantitative-and-spatial.mjs';
 import { generateCbsaAnalyticalAndClientQuestions } from './scenarios-sjt.mjs';
+import { generateCrispClientService125, generateUserReasoning100 } from './user-reasoning-100.mjs';
 import { buildShuffledMcq, shuffle } from './utils.mjs';
 
 function buildShuffled5Mcq(entries, rng) {
@@ -77,7 +77,7 @@ function generateIdentityCodeLists(count, startOrder, rng, tracker) {
       rows.push([String(r + 1), code1, code2]);
     }
 
-    const prompt = `[Identity Code Verification #${101 + i}] Review the two lists of identity codes below (List 1 vs List 2) and identify **how many discrepancies** exist between them (watch carefully for subtle \`1\` vs \`I\`, \`0\` vs \`O\`, \`8\` vs \`0\`, or digit changes):`;
+    const prompt = `Review List 1 and List 2 (starting with code ${rows[0][1]}) and identify how many discrepancies exist between the two lists of 6 identity codes (watch closely for 1 vs I, 0 vs O, 8 vs 0, or digit swaps):`;
     if (!tracker.add(prompt)) continue;
 
     const { options, correctAnswer, distractorRationales } = buildShuffled5Mcq(
@@ -161,7 +161,14 @@ function generateSpotTheDifferenceSvgs(count, startOrder, rng, tracker) {
       flaw: idx === flawedIdx ? flawKey : 'none',
     }));
 
-    const prompt = `[Visual Verification #${201 + i}] Compare the **Reference Picture** with Pictures A, B, C, and D. Identify which lettered picture is **NOT** identical to the reference picture:`;
+    const themeLabels = {
+      passport_seal: 'passport inspection seal',
+      cargo_gauge: 'cargo pressure gauge',
+      port_signal: 'port clearance signal',
+      border_badge: 'border verification shield',
+      container_schematic: 'container inspection badge',
+    };
+    const prompt = `Compare the Reference ${themeLabels[theme]} (${codeText}) with Pictures A, B, C, and D. Which lettered picture is **NOT** identical to the reference picture?`;
     if (!tracker.add(prompt)) continue;
 
     const options = letters.map((l) => ({ id: l, label: `Picture ${l}` }));
@@ -283,8 +290,9 @@ function generateNumberSequences(count, startOrder, rng, tracker) {
   ];
 
   let iter = 0;
-  while (results.length < count && iter < count * 4) {
-    const p = patterns[iter % patterns.length](iter);
+  while (results.length < count && iter < count * 8) {
+    const step = Math.floor(iter / patterns.length);
+    const p = patterns[iter % patterns.length](step);
     iter++;
     // Ensure all 5 numeric choices are strictly distinct
     const uniqueWrongs = [...new Set(p.wrongs.filter((w) => w !== p.ans && w > 0))];
@@ -294,7 +302,7 @@ function generateNumberSequences(count, startOrder, rng, tracker) {
       if (cand !== p.ans && !uniqueWrongs.includes(cand)) uniqueWrongs.push(cand);
       pad += 3;
     }
-    const prompt = `[Number Sequence #${301 + results.length}] Choose the next number in the following sequence:\n\n**${p.seq.join(', ')}, ?**`;
+    const prompt = `Choose the next number in the following sequence:\n\n**${p.seq.join(', ')}, ?**`;
     if (!tracker.add(prompt)) continue;
 
     const { options, correctAnswer, distractorRationales } = buildShuffled5Mcq(
@@ -545,14 +553,20 @@ function generateInboxPriorityQuestions(count, startOrder, rng, tracker) {
     NN: 'Not urgent / Not important',
   };
 
-  for (let i = 0; i < count; i++) {
-    const [eventTitle, eventDateTime, earlyDay, sameDay] = events[i % events.length];
-    const tpl = templates[i % templates.length];
-    const timeHr = String(8 + ((i * 2) % 8)).padStart(2, '0');
-    const timeMin = String((i * 11) % 60).padStart(2, '0');
+  let iter = 0;
+  while (results.length < count && iter < count * 6) {
+    const evIdx = iter % events.length;
+    const tplIdx = (iter + Math.floor(iter / events.length)) % templates.length;
+    const round = Math.floor(iter / (events.length * templates.length));
+    const [eventTitle, eventDateTime, earlyDay, sameDay] = events[evIdx];
+    const tpl = templates[tplIdx];
+    const timeHr = String(7 + ((iter * 3 + round * 2) % 9)).padStart(2, '0');
+    const timeMin = String((iter * 11 + round * 17) % 60).padStart(2, '0');
     const sentDateTime = `${tpl.daySlot === 'same' ? sameDay : earlyDay} at ${timeHr}:${timeMin}`;
+    const i = iter;
+    iter++;
 
-    const prompt = `[Inbox Priority Exercise #${101 + i}] Acting as the assigned CBSA Officer coordinating incoming messages for the **${eventTitle}** (${eventDateTime}), how should you classify the priority of this incoming ${tpl.channel.toLowerCase()} for your supervisor?`;
+    const prompt = `You are coordinating incoming communications for the **${eventTitle}** (${eventDateTime}). Read this ${tpl.channel.toLowerCase()} received on **${sentDateTime}** from ${tpl.from} regarding "${tpl.subject}". What priority should you assign for your supervisor?`;
     if (!tracker.add(prompt)) continue;
 
     const correctLabel = quadMap[tpl.quad];
@@ -699,13 +713,19 @@ function generateClientService5OptionPairs(count, startOrder, rng, tracker) {
     'Winnipeg Air Cargo Desk', 'Sarnia Bridge Operations', 'Victoria Ferry Terminal', 'Quebec City Seaport',
   ];
 
-  for (let i = 0; i < count; i++) {
-    const base = baseCases[i % baseCases.length];
-    const loc = settings[i % settings.length];
-    const askMost = i % 2 === 0;
-    const caseCode = `CS-${101 + i}`;
+  const shifts = ['morning', 'midday', 'afternoon', 'evening', 'weekend'];
+  let iter = 0;
+  while (results.length < count && iter < count * 6) {
+    const baseIdx = iter % baseCases.length;
+    const locIdx = (iter + Math.floor(iter / baseCases.length)) % settings.length;
+    const round = Math.floor(iter / (baseCases.length * settings.length));
+    const base = baseCases[baseIdx];
+    const loc = settings[locIdx];
+    const askMost = (iter + Math.floor(iter / settings.length)) % 2 === 0;
+    const shift = shifts[(iter + round * 2) % shifts.length];
+    iter++;
 
-    const prompt = `[${loc} · Case ${caseCode}] You are ${base.ctx}.\n\n**What would be the ${askMost ? 'MOST effective' : 'LEAST effective'} response to this situation?**`;
+    const prompt = `During a ${shift} shift at ${loc}, you are ${base.ctx}.\n\n**What would be the ${askMost ? 'MOST effective' : 'LEAST effective'} response to this situation?**`;
     if (!tracker.add(prompt)) continue;
 
     const entries = [
@@ -891,7 +911,7 @@ function generateScrambledSentenceQuestions(count, startOrder, rng, tracker) {
       guard++;
     }
 
-    const prompt = `[Sentence Reconstruction #${101 + i}] **First**, mentally arrange all of the following words to form one clear, grammatically complete sentence:\n\n\`${scrambled}\`\n\n**Second**, select the option showing ${mode.desc} of the completed sentence:`;
+    const prompt = `First, arrange the following words to form a complete sentence:\n\n\`${scrambled}\`\n\nSecond, select the option showing ${mode.desc} of the completed sentence:`;
     if (!tracker.add(prompt)) continue;
 
     const { options, correctAnswer, distractorRationales } = buildShuffled5Mcq(
@@ -1051,7 +1071,7 @@ function generate5WordSynonymPairs(count, startOrder, rng, tracker) {
       .map(([a, b]) => `${a} and ${b}`);
 
     const listText = items.map((it, idx) => `${idx + 1}. ${it.word}`).join('\n');
-    const prompt = `[Word Meaning Pair #${201 + i}] Indicate the response letter that corresponds to the **pair of words that have the same or closest meaning**:\n\n${listText}`;
+    const prompt = `Indicate the option corresponding to the **pair of words that have the same or closest meaning**:\n\n${listText}`;
     if (!tracker.add(prompt)) continue;
 
     const { options, correctAnswer, distractorRationales } = buildShuffled5Mcq(
@@ -1092,23 +1112,24 @@ function generate5WordSynonymPairs(count, startOrder, rng, tracker) {
  */
 export function generateAllOfficialCbsaQuestions(rng, tracker) {
   // Competency 1: Reasoning Skills (246 new + 4 legacy = 250)
-  //  70 Identity Code Lists + 70 Visual Spot-the-Difference SVGs + 60 Number Sequences + 46 Manifest/Deductive Logic
-  const idLists = generateIdentityCodeLists(70, 100, rng, tracker);
-  const spotDiffs = generateSpotTheDifferenceSvgs(70, 180, rng, tracker);
-  const numSeqs = generateNumberSequences(60, 260, rng, tracker);
-  const manifestAndLogic = generateCbsaReasoningQuestions(46, 330, rng, tracker);
+  //  100 Exact User-Provided Crisp Rule/Deduction/Time Qs + 50 6-Code Identity Lists + 50 Visual Spot-the-Diff SVGs + 46 Number Sequences
+  const user100 = generateUserReasoning100(100, rng, tracker);
+  const idLists = generateIdentityCodeLists(50, 210, rng, tracker);
+  const spotDiffs = generateSpotTheDifferenceSvgs(50, 270, rng, tracker);
+  const numSeqs = generateNumberSequences(46, 330, rng, tracker);
 
   // Competency 2: Analytical Thinking (246 new + 4 legacy = 250)
-  //  160 Official 4-Quadrant Inbox Priority Matrix + 86 Port Operational Analysis
-  const inboxPriority = generateInboxPriorityQuestions(160, 400, rng, tracker);
-  const { analytical: portAnalysis } = generateCbsaAnalyticalAndClientQuestions(86, 0, 570, 700, rng, tracker);
+  //  150 Official 4-Quadrant Inbox Priority Matrix + 96 Crisp Port/Operational Analysis Scenarios
+  const inboxPriority = generateInboxPriorityQuestions(150, 400, rng, tracker);
+  const { analytical: portAnalysis } = generateCbsaAnalyticalAndClientQuestions(96, 0, 560, 700, rng, tracker);
 
   // Competency 3: Client Service Orientation (246 new + 4 legacy = 250)
-  //  246 Official 5-Option MOST Effective & LEAST Effective Workplace & Traveller SJTs
-  const clientService5 = generateClientService5OptionPairs(246, 700, rng, tracker);
+  //  125 Crisp Direct Client Service Scenarios + 121 Official 5-Option MOST/LEAST Workplace SJTs
+  const crispClient = generateCrispClientService125(125, 700, rng, tracker);
+  const clientService5 = generateClientService5OptionPairs(121, 840, rng, tracker);
 
   // Competency 4: Writing Skills (246 new + 4 legacy = 250)
-  //  90 Official Scrambled Sentences + Letter-Position Codes + 80 Official 5-Word Synonym Pairs + 76 Plain-Language Editing
+  //  90 Scrambled Sentences + Letter Codes + 80 5-Word Synonym Pairs + 76 Crisp Plain-Language Editing
   const scrambled = generateScrambledSentenceQuestions(90, 1000, rng, tracker);
   const synPairs = generate5WordSynonymPairs(80, 1100, rng, tracker);
   const plainEditing = generateGrammarEditingQuestions({
@@ -1124,12 +1145,13 @@ export function generateAllOfficialCbsaQuestions(rng, tracker) {
   });
 
   return [
+    ...user100,
     ...idLists,
     ...spotDiffs,
     ...numSeqs,
-    ...manifestAndLogic,
     ...inboxPriority,
     ...portAnalysis,
+    ...crispClient,
     ...clientService5,
     ...scrambled,
     ...synPairs,

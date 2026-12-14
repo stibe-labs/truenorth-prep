@@ -1,4 +1,4 @@
-// Strict 7-Gate Psychometric & Integrity Validator for the 5,000-Question Bank
+// Strict 8-Gate Psychometric, Realism & Integrity Validator for the 5,000-Question Bank
 import fs from 'node:fs';
 import { normalizePrompt } from './bank/utils.mjs';
 
@@ -20,6 +20,8 @@ for (const [examId, info] of Object.entries(manifest.exams)) {
   const abcdCounts = { A: 0, B: 0, C: 0, D: 0 };
   const ynCounts = { YES: 0, NO: 0 };
   const sectionCounts = {};
+  let userReasoningCount = 0;
+  let apcatCollisionCount = 0;
 
   for (const q of info.questions) {
     // 1. Unique ID check
@@ -30,6 +32,14 @@ for (const [examId, info] of Object.entries(manifest.exams)) {
     const norm = normalizePrompt(q.prompt);
     if (allPrompts.has(norm)) failures.push(`[DUP_PROMPT] Duplicate prompt in ${q.id}: ${q.prompt.slice(0, 70)}`);
     allPrompts.add(norm);
+
+    // 8. Zero Robotic Bracket Prefixes & Boilerplate Tags Gate
+    if (/^\s*\[/.test(q.prompt) || /#\d+\]/.test(q.prompt) || /\((?:Item|Report|Case)\s+#/i.test(q.prompt)) {
+      failures.push(`[ROBOTIC_TAG] ${q.id} contains robotic tag: ${q.prompt.slice(0, 70)}`);
+    }
+
+    if (q.id.startsWith('q_cbsa_ur_')) userReasoningCount++;
+    if (q.visualData?.kind === 'collision_diagram') apcatCollisionCount++;
 
     // 3. Option & Answer validity
     const optIds = new Set((q.options ?? []).map((o) => o.id));
@@ -73,7 +83,16 @@ for (const [examId, info] of Object.entries(manifest.exams)) {
     }
   }
 
+  if (examId === 'exam_cbsa_otee' && userReasoningCount !== 100) {
+    failures.push(`[USER_REASONING] Expected 100 exact user Reasoning questions in CBSA OTEE, got ${userReasoningCount}`);
+  }
+  if (examId === 'exam_alberta_apcat' && apcatCollisionCount !== 25) {
+    failures.push(`[APCAT_COLLISION] Expected 25 APCAT Collision Diagram SVG questions, got ${apcatCollisionCount}`);
+  }
+
   console.log(`\n[${examId}] TOTAL=${info.total} | Sections:`, sectionCounts);
+  if (examId === 'exam_cbsa_otee') console.log(`  User Reasoning 100 Imported: ${userReasoningCount}/100`);
+  if (examId === 'exam_alberta_apcat') console.log(`  APCAT Collision Diagram SVGs: ${apcatCollisionCount}/25`);
   if (abcdTotal > 0) {
     console.log(
       `  MCQ Key Balance: A=${((abcdCounts.A / abcdTotal) * 100).toFixed(1)}% B=${((abcdCounts.B / abcdTotal) * 100).toFixed(1)}% C=${((abcdCounts.C / abcdTotal) * 100).toFixed(1)}% D=${((abcdCounts.D / abcdTotal) * 100).toFixed(1)}%`
@@ -92,4 +111,4 @@ if (failures.length > 0) {
   failures.slice(0, 25).forEach((f) => console.error('  -', f));
   process.exit(1);
 }
-console.log('\n✅ ALL 7 PSYCHOMETRIC & INTEGRITY GATES PASSED — 5,000/5,000 QUESTIONS VERIFIED!');
+console.log('\n✅ ALL 8 PSYCHOMETRIC, REALISM & INTEGRITY GATES PASSED — 5,000/5,000 QUESTIONS VERIFIED!');

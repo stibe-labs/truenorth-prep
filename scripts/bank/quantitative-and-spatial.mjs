@@ -50,10 +50,18 @@ export function generateOacpStreetMapQuestions(count, startOrder, rng, tracker) 
 
   // Helper: verifies whether a 2-turn or 1-turn legal route from Substation (bottom-left on st0, heading N to ave1)
   // reaches target intersection or landmark legally!
+  const callTypes = ['An active break-in alarm', 'A commercial intrusion alarm', 'An urgent hold-up alert', 'A priority burglary dispatch', 'A silent vault alarm', 'An emergency distress alarm'];
+  const pursuitSubjects = ['A shoplifting suspect', 'A break-in suspect', 'A robbery suspect', 'A vandalism suspect', 'An assault suspect', 'A fleeing theft suspect'];
+  const unitLabels = ['A backup unit', 'A patrol supervisor', 'A traffic unit', 'A K9 support cruiser', 'A containment team', 'A responding sergeant'];
+
   for (let i = 0; i < count; i++) {
+    const round = Math.floor(i / ONTARIO_CITIES.length);
     const [city, ave0Name, ave1Name, st0Name, st1Name] = ONTARIO_CITIES[i % ONTARIO_CITIES.length];
-    const [lmTopMid, lmMidLeft, lmMidRight, lmBotRight, lmBotLeft] = LANDMARK_SETS[i % LANDMARK_SETS.length];
-    const cfg = dirConfigs[i % dirConfigs.length];
+    const [lmTopMid, lmMidLeft, lmMidRight, lmBotRight, lmBotLeft] = LANDMARK_SETS[(i + round) % LANDMARK_SETS.length];
+    const cfg = dirConfigs[(i + round * 2) % dirConfigs.length];
+    const callDesc = callTypes[(round + i) % callTypes.length];
+    const pursuitSubj = pursuitSubjects[(round + i) % pursuitSubjects.length];
+    const unitLabel = unitLabels[(round + i) % unitLabels.length];
 
     const grid = {
       avenues: [
@@ -88,7 +96,7 @@ export function generateOacpStreetMapQuestions(count, startOrder, rng, tracker) 
       // Legal driving route obeying exact one-way rules!
       // Determine guaranteed legal route from (st0, ave1) to (st1, ave0) or reverse based on cfg:
       if (cfg.ave0 === 'west' && (cfg.ave1 === 'two-way' || cfg.ave1 === 'east') && (cfg.st1 === 'north' || cfg.st1 === 'two-way')) {
-        prompt = `[${city} · Dispatch #${101 + i}] Your cruiser is parked at **${lmBotLeft}** facing **NORTH** on **${st0Name}**. An active break-in alarm sounds at **${lmMidRight}** (SE corner of **${ave0Name} & ${st1Name}**). Obeying every one-way arrow on the patrol grid, what is the shortest legal route?`;
+        prompt = `In ${city}, your cruiser is parked at **${lmBotLeft}** facing **NORTH** on **${st0Name}**. ${callDesc} sounds at **${lmMidRight}** (SE corner of **${ave0Name} & ${st1Name}**). Obeying every one-way arrow on the patrol grid, what is the shortest legal route?`;
         explanation = `${ave0Name} is ONE-WAY WESTBOUND, so turning East onto ${ave0Name} is illegal. Proceed North on ${st0Name} to ${ave1Name}, turn East on ${ave1Name}, then turn North on ${st1Name} to ${ave0Name}.`;
         entries = [
           {
@@ -113,7 +121,7 @@ export function generateOacpStreetMapQuestions(count, startOrder, rng, tracker) 
           },
         ];
       } else if (cfg.ave0 === 'east' && (cfg.st0 === 'north' || cfg.st0 === 'two-way')) {
-        prompt = `[${city} · Dispatch #${101 + i}] Your cruiser starts at **${lmBotLeft}** facing **NORTH** on **${st0Name}**. Dispatch assigns an urgent robbery call at **${lmMidRight}** (SE corner of **${ave0Name} & ${st1Name}**). Following all one-way arrows, which legal route reaches the scene fastest?`;
+        prompt = `In ${city}, your cruiser starts at **${lmBotLeft}** facing **NORTH** on **${st0Name}**. ${callDesc} is dispatched at **${lmMidRight}** (SE corner of **${ave0Name} & ${st1Name}**). Following all one-way arrows, which legal route reaches the scene fastest?`;
         explanation = `${st0Name} permits northbound travel and ${ave0Name} is ONE-WAY EASTBOUND, giving a direct 2-leg legal route straight to ${ave0Name} & ${st1Name}.`;
         entries = [
           {
@@ -139,7 +147,7 @@ export function generateOacpStreetMapQuestions(count, startOrder, rng, tracker) 
         ];
       } else {
         // ave0 two-way / ave1 west / st0 south / st1 north -> ask legal route FROM lmMidRight (SE ave0 & st1) TO lmMidLeft (NW st0 & ave1)
-        prompt = `[${city} · Dispatch #${101 + i}] Your patrol car is positioned at **${ave0Name} & ${st1Name}** beside **${lmMidRight}**. You must respond legally to **${lmMidLeft}** (NW corner of **${st0Name} & ${ave1Name}**). Obeying every one-way arrow, which route is legal?`;
+        prompt = `In ${city}, your patrol car is positioned at **${ave0Name} & ${st1Name}** beside **${lmMidRight}**. ${callDesc} requires a legal response to **${lmMidLeft}** (NW corner of **${st0Name} & ${ave1Name}**). Obeying every one-way arrow, which route is legal?`;
         explanation = `From ${ave0Name} & ${st1Name}, drive West along ${ave0Name} to ${st0Name}, then turn South on ${st0Name} to reach ${ave1Name} & ${st0Name} legally.`;
         entries = [
           {
@@ -167,7 +175,7 @@ export function generateOacpStreetMapQuestions(count, startOrder, rng, tracker) 
     } else if (qVariant === 1) {
       // Foot pursuit cardinal orientation & exact landmark identification (100% deterministic!)
       subSkill = 'Foot Pursuit & Intersection Landmarks';
-      prompt = `[${city} · Pursuit #${201 + i}] A shoplifting suspect flees on foot from **${lmMidRight}** (SE corner of **${ave0Name} & ${st1Name}**), runs **1 block West** along **${ave0Name}** to **${st0Name}**, then sprints **1 block South** along **${st0Name}** to **${ave1Name}**. Which landmark occupies the **Northwest (NW)** corner of that intersection?`;
+      prompt = `In ${city}, ${pursuitSubj.toLowerCase()} flees on foot from **${lmMidRight}** (SE corner of **${ave0Name} & ${st1Name}**), runs **1 block West** along **${ave0Name}** to **${st0Name}**, then sprints **1 block South** along **${st0Name}** to **${ave1Name}**. Which landmark occupies the **Northwest (NW)** corner of that intersection?`;
       explanation = `1 block West from ${st1Name} reaches ${st0Name}; 1 block South from ${ave0Name} reaches ${ave1Name}. The map marks **${lmMidLeft}** on the NW corner of ${st0Name} & ${ave1Name}.`;
       entries = [
         { label: lmMidLeft, rationale: `Correct — ${lmMidLeft} is positioned directly on the NW corner of ${st0Name} & ${ave1Name}.`, isCorrect: true },
@@ -178,7 +186,7 @@ export function generateOacpStreetMapQuestions(count, startOrder, rng, tracker) 
     } else {
       // Compass heading & relative bearing between landmarks
       subSkill = 'Cardinal Bearings & Patrol Containment';
-      prompt = `[${city} · Containment #${301 + i}] A backup unit is stationed at **${lmMidLeft}** (NW corner of **${st0Name} & ${ave1Name}**). In which general compass direction must they look to observe **${lmTopMid}** (NE corner of **${ave0Name} & ${st0Name}**)?`;
+      prompt = `In ${city}, ${unitLabel.toLowerCase()} is stationed at **${lmMidLeft}** (NW corner of **${st0Name} & ${ave1Name}**). In which general compass direction must they look to observe **${lmTopMid}** (NE corner of **${ave0Name} & ${st0Name}**)?`;
       explanation = `${ave0Name} is North of ${ave1Name}, and the NE corner of ${ave0Name} & ${st0Name} lies East of the NW corner along ${st0Name} — placing ${lmTopMid} **Northeast** of ${lmMidLeft}.`;
       entries = [
         { label: 'Northeast (NE)', rationale: `Correct — North along ${st0Name} toward ${ave0Name} and across to the East side.`, isCorrect: true },
@@ -265,7 +273,7 @@ export function generateCbsaReasoningQuestions(count, startOrder, rng, tracker) 
     const winners = shuffledRows.filter((r) => r.both).map((r) => r.id).sort();
     const nonWinners = shuffledRows.filter((r) => !r.both).map((r) => r.id).sort();
 
-    const prompt = `[${port} · Manifest #${100 + i}] Review the Commercial Cargo Manifest and Screening Rules. Which container(s) MUST undergo **BOTH** Secondary X-Ray Screening **AND** Biological Hazard Inspection?`;
+    const prompt = `At ${port} (Manifest ${ids[0]}–${ids[3]}), review the Commercial Cargo Manifest and Screening Rules. Which container(s) MUST undergo **BOTH** Secondary X-Ray Screening **AND** Biological Hazard Inspection?`;
     if (!tracker.add(prompt)) continue;
 
     const correctStr = winners.length === 1 ? `${winners[0]} only` : `${winners[0]} and ${winners[1]}`;
@@ -371,7 +379,7 @@ export function generateCbsaReasoningQuestions(count, startOrder, rng, tracker) 
       tableRows.push([String(r + 1), col1, col2]);
     }
 
-    const prompt = `[Primary Inspection Desk · Batch #${200 + i}] Compare Column 1 (CBSA System Record) with Column 2 (Physical Passport / Permit). How many rows contain **at least one discrepancy** (digit swap, letter change, or DOB mismatch)?`;
+    const prompt = `At Primary Inspection Terminal ${(i % 9) + 1} (starting with ${tableRows[0][1].slice(0, 12)}), compare Column 1 (CBSA System Record) with Column 2 (Physical Passport / Permit). How many rows contain **at least one discrepancy** (digit swap, letter change, or DOB mismatch)?`;
     if (!tracker.add(prompt)) continue;
 
     const { options, correctAnswer, distractorRationales } = buildShuffledMcq(
@@ -419,7 +427,7 @@ export function generateCbsaReasoningQuestions(count, startOrder, rng, tracker) 
       const truckH = (Number(hLimit) + 0.25).toFixed(2);
       const lane = (k % 4) + 1;
       return {
-        prompt: `[Land Port Rule #${k + 1}] At a CBSA crossing, every refrigerated truck carrying fresh dairy is routed to Lane ${lane}. No vehicle exceeding ${hLimit} metres in height can clear the Lane ${lane} canopy. Carrier #${40 + k} is hauling fresh dairy and measures ${truckH} metres tall. Which conclusion MUST follow?`,
+        prompt: `At a CBSA crossing, every refrigerated truck carrying fresh dairy is routed to Lane ${lane}. No vehicle exceeding ${hLimit} metres in height can clear the Lane ${lane} canopy. Carrier #${40 + k} is hauling fresh dairy and measures ${truckH} metres tall. Which conclusion MUST follow?`,
         explanation: `Because ${truckH} m exceeds the hard ${hLimit} m physical clearance of Lane ${lane}, Carrier #${40 + k} cannot enter Lane ${lane} and requires an alternate oversize inspection bay.`,
         entries: [
           { label: `Carrier #${40 + k} cannot clear Lane ${lane} and must be directed to an alternate oversize inspection bay.`, rationale: 'Correct — strictly follows from the physical height constraint.', isCorrect: true },
@@ -434,7 +442,7 @@ export function generateCbsaReasoningQuestions(count, startOrder, rng, tracker) 
       const declared = limitCad - 250;
       const undeclared = 300 + (k % 4) * 75;
       return {
-        prompt: `[Declaration Inference #${k + 1}] A returning resident’s personal exemption after a 7-day trip is $${limitCad} CAD. They declare $${declared} CAD in footwear, but secondary inspection uncovers an additional $${undeclared} CAD camera lens with no receipt declared. Based strictly on these facts, which inference is most accurate?`,
+        prompt: `A returning resident’s personal exemption after a 7-day trip is $${limitCad} CAD. They declare $${declared} CAD in footwear, but secondary inspection uncovers an additional $${undeclared} CAD camera lens with no receipt declared. Based strictly on these facts, which inference is most accurate?`,
         explanation: `Total goods equal $${declared + undeclared} CAD (exceeding $${limitCad} CAD) AND the traveller failed to declare the $${undeclared} CAD lens.`,
         entries: [
           { label: `The traveller failed to declare goods and exceeded the $${limitCad} CAD exemption by $${declared + undeclared - limitCad} CAD.`, rationale: `Correct — $${declared} + $${undeclared} = $${declared + undeclared} CAD ($${declared + undeclared - limitCad} over limit).`, isCorrect: true },
@@ -450,7 +458,7 @@ export function generateCbsaReasoningQuestions(count, startOrder, rng, tracker) 
       const s2 = shifts[(k + 1) % 4];
       const s3 = shifts[(k + 2) % 4];
       return {
-        prompt: `[Port Policy Syllogism #${k + 1}] Only officers certified in X-Ray Level 2 may operate Mobile Scanner #${k + 2}. Every officer on Shift ${s1} holds X-Ray Level 2 certification. Officer Moreau is assigned to Shift ${s2}, not Shift ${s1}. Based strictly on these premises, what can be validly concluded about Officer Moreau?`,
+        prompt: `Only officers certified in X-Ray Level 2 may operate Mobile Scanner #${k + 2}. Every officer on Shift ${s1} holds X-Ray Level 2 certification. Officer Moreau is assigned to Shift ${s2}, not Shift ${s1}. Based strictly on these premises, what can be validly concluded about Officer Moreau?`,
         explanation: 'Being on Shift ' + s1 + ' is sufficient for certification, NOT necessary. Nothing prevents an officer on Shift ' + s2 + ' from also holding X-Ray Level 2 certification.',
         entries: [
           { label: `It cannot be determined from these statements alone whether Officer Moreau holds X-Ray Level 2 certification.`, rationale: `Correct — avoids the logical fallacy of denying the antecedent (Shift ${s2} officers might also be certified).`, isCorrect: true },
@@ -463,7 +471,7 @@ export function generateCbsaReasoningQuestions(count, startOrder, rng, tracker) 
     (k) => {
       const days = 3 + (k % 4);
       return {
-        prompt: `[Agricultural Quarantine Rule #${k + 1}] All wooden shipping crates arriving from Region X must be heat-treated AND stamped "HT-CA" to enter Canada. Any crate lacking a legible stamp is held for ${days} business days pending inspection. Shipment #${800 + k} from Region X was heat-treated in origin port, but salt water completely erased the stamp. What MUST occur?`,
+        prompt: `All wooden shipping crates arriving from Region X must be heat-treated AND stamped "HT-CA" to enter Canada. Any crate lacking a legible stamp is held for ${days} business days pending inspection. Shipment #${800 + k} from Region X was heat-treated in origin port, but salt water completely erased the stamp. What MUST occur?`,
         explanation: 'Both heat-treatment AND a legible stamp are required. Without a legible stamp, the rule mandates a ' + days + '-business-day hold pending inspection.',
         entries: [
           { label: `Shipment #${800 + k} must be held for ${days} business days pending inspection.`, rationale: 'Correct — the missing legible stamp triggers the mandatory hold rule.', isCorrect: true },
@@ -501,7 +509,7 @@ export function generateCbsaReasoningQuestions(count, startOrder, rng, tracker) 
   // 4. Remaining slots: Alphanumeric Customs Seal Pattern Sequences (100% computed!)
   const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   let seqIdx = 0;
-  while (results.length < count) {
+  while (results.length < count && seqIdx < count * 8) {
     const startCharIdx = (seqIdx * 3) % 10;
     const stepL = (seqIdx % 3) + 1; // letter increment pattern
     const startNum = 10 + (seqIdx % 17);
@@ -527,7 +535,7 @@ export function generateCbsaReasoningQuestions(count, startOrder, rng, tracker) 
     const dB = `${ansL}${ansN - 1}`;
     const dC = `${nextL}${ansN + 1}`;
 
-    const prompt = `[Seal Batch #${300 + seqIdx}] A CBSA container seal system issues sequential tracking codes following a fixed rule:\n\`${terms.slice(0, 4).join(' — ')} — ?\`\n\nWhich tracking code comes next in the sequence?`;
+    const prompt = `A CBSA container seal system issues sequential tracking codes following a fixed rule:\n\`${terms.slice(0, 4).join(' — ')} — ?\`\n\nWhich tracking code comes next in the sequence?`;
     seqIdx++;
     if (!tracker.add(prompt)) continue;
 
@@ -590,7 +598,7 @@ export function generateRcmpSpatialQuestions(count, startOrder, rng, tracker) {
     const oppSym = picked6[oppIdx];
     const other3 = picked6.filter((_, idx) => idx !== askIdx && idx !== oppIdx).slice(0, 3);
 
-    const prompt = `[Spatial Folding #${101 + i}] Mentally fold the unfolded 6-face cube net into a closed 3D cube. Which symbol will end up directly **OPPOSITE** the highlighted **${askSym[1]} (${askSym[0]})** face?`;
+    const prompt = `Examine the unfolded 6-face cube net (showing ${picked6[0][1]} on the top panel and ${picked6[2][1]} at the centre). When folded into a closed 3D cube, which symbol ends up directly **OPPOSITE** the highlighted **${askSym[1]} (${askSym[0]})** face?`;
     if (!tracker.add(prompt)) continue;
 
     const { options, correctAnswer, distractorRationales } = buildShuffledMcq(
@@ -634,15 +642,17 @@ export function generateRcmpSpatialQuestions(count, startOrder, rng, tracker) {
     });
   }
 
-  // 2. 55 Data-Driven 2D Mental Rotation Questions (90° CW, 90° CCW, 180°, Mirror-Trap)
+  // 2. 55 Data-Driven 2D Mental Rotation Questions (90° CW, 90° CCW, 180°, Mirror-Trap across 4 base orientations!)
   const rotTargets = [
     { deg: 90, label: '90° CLOCKWISE', distractors: [-90, 180, 0] },
     { deg: -90, label: '90° COUNTER-CLOCKWISE', distractors: [90, 180, 0] },
     { deg: 180, label: '180° (HALF TURN)', distractors: [90, -90, 180] },
   ];
+  const baseAngles = [0, 45, 90, 135, 180, 225, 270, 315];
   for (let i = 0; i < 55 && results.length < count; i++) {
     const shape = shapes[i % shapes.length];
-    const target = rotTargets[i % rotTargets.length];
+    const target = rotTargets[Math.floor(i / shapes.length) % rotTargets.length];
+    const baseRot = baseAngles[Math.floor(i / (shapes.length * rotTargets.length)) % baseAngles.length];
     const rawOpts = [
       { rot: target.deg, flip: false, isCorrect: true, why: `Correct — exact ${target.label} rotation without mirroring (red & yellow beacons preserve chirality).` },
       { rot: target.distractors[0], flip: false, isCorrect: false, why: `Incorrect — rotated in the wrong angle/direction.` },
@@ -664,7 +674,7 @@ export function generateRcmpSpatialQuestions(count, startOrder, rng, tracker) {
       if (o.isCorrect) correctAnswer = letters[idx];
     });
 
-    const prompt = `[2D Mental Rotation #${201 + i}] Examine the Reference "${shape}" shape (with red and yellow orientation beacons). Which figure shows the Reference rotated **${target.label}** without flipping or mirroring?`;
+    const prompt = `Examine the Reference "${shape}" shape oriented at ${baseRot}° (note the red and yellow orientation beacons). Which figure shows the Reference rotated **${target.label}** without flipping or mirroring?`;
     if (!tracker.add(prompt)) continue;
 
     results.push({
@@ -680,6 +690,7 @@ export function generateRcmpSpatialQuestions(count, startOrder, rng, tracker) {
         title: `2D Mental Rotation — Rotate ${target.label}`,
         rotation2d: {
           shape,
+          baseRot,
           options: visualOptions,
         },
       },
@@ -695,16 +706,19 @@ export function generateRcmpSpatialQuestions(count, startOrder, rng, tracker) {
 
   // 3. Remaining slots: Compass Bearings, Pursuit Vectors & Gear/Mechanical Spatial Logic
   const headings = ['North (0°)', 'Northeast (45°)', 'East (90°)', 'Southeast (135°)', 'South (180°)', 'Southwest (225°)', 'West (270°)', 'Northwest (315°)'];
+  const rcmpDivs = ['Division E (BC)', 'Division K (Alberta)', 'Division F (Saskatchewan)', 'Division D (Manitoba)', 'Division H (Nova Scotia)', 'Division J (New Brunswick)', 'Division M (Yukon)', 'Division G (Northwest Territories)'];
   let mIdx = 0;
-  while (results.length < count) {
+  while (results.length < count && mIdx < count * 8) {
+    const k = Math.floor(mIdx / 2);
     if (mIdx % 2 === 0) {
-      const startH = (mIdx * 3) % 8;
-      const t1Steps = [2, 3, -2, 1, -3][mIdx % 5]; // each step = 45°
-      const t2Steps = [1, -2, 3, 2, -1][(mIdx + 2) % 5];
+      const startH = (k * 3) % 8;
+      const t1Steps = [2, 3, -2, 1, -3][(k + Math.floor(k / 8)) % 5]; // each step = 45°
+      const t2Steps = [1, -2, 3, 2, -1][(k + 2 + Math.floor(k / 5)) % 5];
       const finalH = (((startH + t1Steps + t2Steps) % 8) + 8) % 8;
       const t1Txt = `${Math.abs(t1Steps) * 45}° ${t1Steps > 0 ? 'clockwise (right)' : 'counter-clockwise (left)'}`;
       const t2Txt = `${Math.abs(t2Steps) * 45}° ${t2Steps > 0 ? 'clockwise (right)' : 'counter-clockwise (left)'}`;
-      const prompt = `[Compass Vector #${301 + mIdx}] An RCMP search team begins marching **${headings[startH]}**. At Waypoint 1 they turn **${t1Txt}**, and at Waypoint 2 they turn **${t2Txt}**. What compass bearing are they now facing?`;
+      const div = rcmpDivs[(k + Math.floor(k / 5)) % rcmpDivs.length];
+      const prompt = `An RCMP search team in ${div} begins marching **${headings[startH]}**. At Waypoint 1 they turn **${t1Txt}**, and at Waypoint 2 they turn **${t2Txt}**. What compass bearing are they now facing?`;
       mIdx++;
       if (!tracker.add(prompt)) continue;
 
@@ -739,17 +753,19 @@ export function generateRcmpSpatialQuestions(count, startOrder, rng, tracker) {
       });
     } else {
       // Meshing gear trains / block counting spatial reasoning
-      const gearCount = 3 + (mIdx % 5); // 3..7 meshed gears in a line
-      const firstDir = mIdx % 2 === 0 ? 'CLOCKWISE' : 'COUNTER-CLOCKWISE';
+      const gearCount = 3 + (k % 5); // 3..7 meshed gears in a line
+      const firstDir = k % 2 === 0 ? 'CLOCKWISE' : 'COUNTER-CLOCKWISE';
       const lastSame = gearCount % 2 === 1;
       const ansDir = lastSame ? firstDir : firstDir === 'CLOCKWISE' ? 'COUNTER-CLOCKWISE' : 'CLOCKWISE';
-      const teethA = [12, 16, 20, 24][mIdx % 4];
-      const teethLast = [6, 8, 10, 12][mIdx % 4];
+      const gearPairs = [
+        [12, 6], [16, 8], [20, 10], [24, 12], [24, 8], [30, 10], [36, 12], [18, 6], [24, 6], [30, 15],
+      ];
+      const [teethA, teethLast] = gearPairs[(k + Math.floor(k / 5)) % gearPairs.length];
       const ratio = teethA / teethLast;
-      const rpmA = 10 + (mIdx % 5) * 5;
+      const rpmA = 10 + ((k * 3 + Math.floor(k / 7)) % 9) * 5;
       const rpmLast = rpmA * ratio;
 
-      const prompt = `[Mechanical Spatial #${401 + mIdx}] A chain of **${gearCount} intermeshed gears** sits in a straight line (Gear 1 meshes with Gear 2, Gear 2 with Gear 3, up to Gear ${gearCount}). Gear 1 has ${teethA} teeth and rotates **${firstDir}** at ${rpmA} RPM. Gear ${gearCount} has ${teethLast} teeth. Which direction and speed does Gear ${gearCount} turn?`;
+      const prompt = `A straight train of **${gearCount} intermeshed gears** connects Gear 1 to Gear ${gearCount}. Gear 1 has ${teethA} teeth and rotates **${firstDir}** at ${rpmA} RPM. Gear ${gearCount} has ${teethLast} teeth. Which direction and speed does Gear ${gearCount} turn?`;
       mIdx++;
       if (!tracker.add(prompt)) continue;
 
@@ -808,16 +824,33 @@ export function generateOperationalMathQuestions({
     return `${hh}:${mm} hours`;
   };
 
+  const examSeed =
+    {
+      exam_oacp_sspo: 0,
+      exam_rcmp_oea: 311,
+      exam_alberta_apcat: 617,
+      exam_bc_ethos: 929,
+    }[examId] ?? 0;
+
+  const regionPlaces = {
+    exam_oacp_sspo: ['Toronto', 'Ottawa', 'Hamilton', 'London', 'Kingston', 'Windsor', 'Barrie', 'Guelph', 'Waterloo', 'Oshawa', 'Sudbury', 'Thunder Bay'],
+    exam_rcmp_oea: ['Kamloops', 'Kelowna', 'Moncton', 'Truro', 'Prince George', 'Brandon', 'Swift Current', 'Whitehorse', 'Yellowknife', 'Nanaimo', 'Courtenay', 'Vernon'],
+    exam_alberta_apcat: ['Calgary', 'Edmonton', 'Red Deer', 'Lethbridge', 'Medicine Hat', 'Grande Prairie', 'Airdrie', 'St. Albert', 'Sherwood Park', 'Fort McMurray', 'Camrose', 'Lacombe'],
+    exam_bc_ethos: ['Vancouver', 'Surrey', 'Victoria', 'New Westminster', 'Delta', 'Saanich', 'West Vancouver', 'Abbotsford', 'Port Moody', 'Burnaby', 'Oak Bay', 'Central Saanich'],
+  }[examId] ?? ['Ottawa', 'Toronto', 'Calgary', 'Vancouver'];
+
   const builders = [
     // 1. Speed / Distance / 24-Hour ETA
-    (i) => {
+    (rawIdx) => {
+      const i = rawIdx + examSeed;
       const speed = [60, 72, 80, 90, 96, 108, 120][i % 7];
-      const mins = [10, 15, 20, 25, 30, 35, 40, 45][i % 8];
+      const mins = [10, 15, 20, 25, 30, 35, 40, 45][(i + Math.floor(i / 7)) % 8];
       const dist = (speed * mins) / 60;
       if (!Number.isInteger(dist)) return null;
       const startMin = 6 * 60 + ((i * 37) % (16 * 60));
       const eta = startMin + mins;
-      const prompt = `[${contextRegion} Dispatch ETA #${101 + i}] A patrol unit departs headquarters at **${fmt24(startMin)}** to respond to an urgent call **${dist} km** away, averaging **${speed} km/h** along an open highway. At what exact time will the cruiser arrive?`;
+      const place = regionPlaces[rawIdx % regionPlaces.length];
+      const prompt = `In ${place}, a patrol unit departs headquarters at **${fmt24(startMin)}** to respond to an urgent call **${dist} km** away, averaging **${speed} km/h** along an open highway. At what exact time will the cruiser arrive?`;
       return {
         subSkill: 'Patrol Speed, Distance & ETA',
         prompt,
@@ -832,16 +865,18 @@ export function generateOperationalMathQuestions({
     },
 
     // 2. Multi-Event 24-Hour Crime-Scene Timeline Reconstruction (ETHOS Mod 2 & APCAT staple!)
-    (i) => {
+    (rawIdx) => {
+      const i = rawIdx + examSeed;
       const alarmMin = 21 * 60 + ((i * 29) % 360); // late evening / overnight
       const arrivalDelay = 7 + (i % 14);
-      const witnessBeforePolice = 3 + (i % 9);
-      const suspectArrivedBeforeAlarm = 4 + (i % 8);
+      const witnessBeforePolice = 3 + ((i + 2) % 9);
+      const suspectArrivedBeforeAlarm = 4 + ((i + 3) % 8);
       const arrivalMin = alarmMin + arrivalDelay;
       const witnessMin = arrivalMin - witnessBeforePolice;
       const askWitness = i % 2 === 0;
       const ansMin = askWitness ? witnessMin : alarmMin - suspectArrivedBeforeAlarm;
-      const prompt = `[Crime-Scene Timeline #${201 + i}] A silent commercial alarm tripped at **${fmt24(alarmMin)}**. CCTV later showed the suspect approached the rear door **${suspectArrivedBeforeAlarm} minutes before** the alarm tripped. The first patrol car arrived **${arrivalDelay} minutes after** the alarm, and a passing taxi driver saw a dark SUV exit the alley **${witnessBeforePolice} minutes prior to police arrival**. At what exact time did ${askWitness ? 'the taxi driver see the dark SUV leave the alley' : 'the suspect first approach the rear door'}?`;
+      const place = regionPlaces[(rawIdx + 2) % regionPlaces.length];
+      const prompt = `In ${place}, a silent commercial alarm tripped at **${fmt24(alarmMin)}**. CCTV later showed the suspect approached the rear door **${suspectArrivedBeforeAlarm} minutes before** the alarm tripped. The first patrol car arrived **${arrivalDelay} minutes after** the alarm, and a passing taxi driver saw a dark SUV exit the alley **${witnessBeforePolice} minutes prior to police arrival**. At what exact time did ${askWitness ? 'the taxi driver see the dark SUV leave the alley' : 'the suspect first approach the rear door'}?`;
       return {
         subSkill: '24-Hour Crime Timeline Logic',
         prompt,
@@ -858,14 +893,16 @@ export function generateOperationalMathQuestions({
     },
 
     // 3. Non-Calculator Percentages & Year-Over-Year Crime Statistics
-    (i) => {
+    (rawIdx) => {
+      const i = rawIdx + examSeed;
       const base = [120, 150, 200, 240, 300, 360, 400, 500, 600, 800][i % 10];
-      const pct = [10, 15, 20, 25, 30, 35, 40][i % 7];
+      const pct = [10, 15, 20, 25, 30, 35, 40][(i + Math.floor(i / 10)) % 7];
       const isDrop = i % 2 === 0;
       const delta = (base * pct) / 100;
       const result = isDrop ? base - delta : base + delta;
-      const offence = ['vehicle break-ins', 'commercial alarms', 'impaired-driving charges', 'bicycle thefts', 'fraud reports'][i % 5];
-      const prompt = `[District Analytics #${301 + i}] Last year, District ${(i % 6) + 1} recorded **${base} ${offence}**. Following targeted patrols, this year’s total **${isDrop ? 'decreased' : 'increased'} by ${pct}%**. How many ${offence} were recorded this year?`;
+      const offence = ['vehicle break-ins', 'commercial alarms', 'impaired-driving charges', 'bicycle thefts', 'fraud reports'][(i + Math.floor(i / 7)) % 5];
+      const place = regionPlaces[(rawIdx + 3) % regionPlaces.length];
+      const prompt = `Last year, ${place} District ${(i % 6) + 1} recorded **${base} ${offence}**. Following targeted patrols, this year’s total **${isDrop ? 'decreased' : 'increased'} by ${pct}%**. How many ${offence} were recorded this year?`;
       return {
         subSkill: 'Percentages & Statistical Reporting',
         prompt,
@@ -880,13 +917,15 @@ export function generateOperationalMathQuestions({
     },
 
     // 4. Evidence Seizure Weights & Metric Conversions (kg / g / mg)
-    (i) => {
+    (rawIdx) => {
+      const i = rawIdx + examSeed;
       const bags = 4 + (i % 8);
-      const gramsEach = [125, 150, 250, 350, 450, 625, 750][i % 7];
-      const extraGrams = [100, 200, 300, 400, 500][i % 5];
+      const gramsEach = [125, 150, 250, 350, 450, 625, 750][(i + Math.floor(i / 8)) % 7];
+      const extraGrams = [100, 200, 300, 400, 500][(i + Math.floor(i / 14)) % 5];
       const totalG = bags * gramsEach + extraGrams;
       const totalKg = (totalG / 1000).toFixed(2);
-      const prompt = `[Forensic Seizure Weight #${401 + i}] During a warrant search, officers seize **${bags} sealed packages** weighing **${gramsEach} grams each**, plus one loose pouch weighing **${extraGrams} grams**. What is the total combined seizure weight in **kilograms (kg)**?`;
+      const place = regionPlaces[(rawIdx + 4) % regionPlaces.length];
+      const prompt = `During a ${place} warrant search, officers seize **${bags} sealed packages** weighing **${gramsEach} grams each**, plus one loose pouch weighing **${extraGrams} grams**. What is the total combined seizure weight in **kilograms (kg)**?`;
       return {
         subSkill: 'Metric Unit Conversions & Totals',
         prompt,
@@ -901,14 +940,16 @@ export function generateOperationalMathQuestions({
     },
 
     // 5. Pursuit Closing Speed / Head-Start Catch-Up Time
-    (i) => {
+    (rawIdx) => {
+      const i = rawIdx + examSeed;
       const suspectSpd = [60, 70, 80, 90][i % 4];
-      const cruiserSpd = suspectSpd + [20, 30, 40][i % 3];
-      const headStartKm = [2, 3, 4, 5, 6][i % 5];
+      const cruiserSpd = suspectSpd + [20, 30, 40][(i + Math.floor(i / 4)) % 3];
+      const headStartKm = [2, 3, 4, 5, 6][(i + Math.floor(i / 6)) % 5];
       const relSpd = cruiserSpd - suspectSpd;
       const mins = (headStartKm / relSpd) * 60;
       if (!Number.isInteger(mins)) return null;
-      const prompt = `[Highway Intercept #${501 + i}] A fleeing vehicle has a **${headStartKm} km head start** travelling northbound at a steady **${suspectSpd} km/h**. A traffic unit pursues at a steady **${cruiserSpd} km/h**. How many **minutes** will it take the traffic unit to close the ${headStartKm} km gap?`;
+      const place = regionPlaces[(rawIdx + 5) % regionPlaces.length];
+      const prompt = `Outside ${place}, a fleeing vehicle has a **${headStartKm} km head start** travelling northbound at a steady **${suspectSpd} km/h**. A traffic unit pursues at a steady **${cruiserSpd} km/h**. How many **minutes** will it take the traffic unit to close the ${headStartKm} km gap?`;
       return {
         subSkill: 'Relative Speed & Intercept Calculations',
         prompt,
@@ -923,14 +964,16 @@ export function generateOperationalMathQuestions({
     },
 
     // 6. Ratios & Shift Staffing Allocations
-    (i) => {
+    (rawIdx) => {
+      const i = rawIdx + examSeed;
       const rA = [2, 3, 4, 5][i % 4];
-      const rB = [3, 5, 5, 7][i % 4];
-      const mult = 4 + (i % 8);
+      const rB = [3, 5, 5, 7][(i + Math.floor(i / 4)) % 4];
+      const mult = 4 + ((i + Math.floor(i / 8)) % 8);
       const total = (rA + rB) * mult;
       const partA = rA * mult;
       const partB = rB * mult;
-      const prompt = `[Detachment Staffing #${601 + i}] A regional command deploys **${total} officers** split between Patrol and Traffic Enforcement in a ratio of **${rA}:${rB}**. How many officers are assigned specifically to **Traffic Enforcement**?`;
+      const place = regionPlaces[(rawIdx + 6) % regionPlaces.length];
+      const prompt = `The ${place} regional command deploys **${total} officers** split between Patrol and Traffic Enforcement in a ratio of **${rA}:${rB}**. How many officers are assigned specifically to **Traffic Enforcement**?`;
       return {
         subSkill: 'Ratios & Proportional Division',
         prompt,
@@ -945,16 +988,17 @@ export function generateOperationalMathQuestions({
     },
 
     // 7. Non-Calculator Order of Operations (BODMAS — RCMP Numerical Staple!)
-    (i) => {
-      const a = 12 + (i % 15);
-      const b = 3 + (i % 7);
-      const c = 4 + (i % 6);
-      const d = 2 + (i % 4);
+    (rawIdx) => {
+      const i = rawIdx + examSeed;
+      const a = 12 + (i % 19);
+      const b = 3 + ((i + Math.floor(i / 19)) % 8);
+      const c = 4 + ((i * 3 + Math.floor(i / 7)) % 7);
+      const d = 2 + (i % 5);
       const prod = b * c;
-      const divPart = d * (3 + (i % 5));
+      const divPart = d * (3 + ((i + Math.floor(i / 5)) % 6));
       const ans = a + prod - divPart / d;
       const wrongLeftToRight = (a + b) * c - divPart / d;
-      const prompt = `[No-Calculator Arithmetic #${701 + i}] Evaluate the exact value using proper order of operations (BEDMAS/BODMAS):\n\n\`${a} + ${b} × ${c} − ${divPart} ÷ ${d}\``;
+      const prompt = `Evaluate without a calculator using proper order of operations (BEDMAS):\n\n\`${a} + ${b} × ${c} − ${divPart} ÷ ${d}\``;
       return {
         subSkill: 'Order of Operations (No Calculator)',
         prompt,
@@ -969,15 +1013,17 @@ export function generateOperationalMathQuestions({
     },
 
     // 8. Fuel Consumption & Rural Patrol Range
-    (i) => {
-      const tankL = [60, 64, 72, 80][i % 4];
+    (rawIdx) => {
+      const i = rawIdx + examSeed;
+      const tankL = [60, 64, 72, 80, 96][i % 5];
       const usedFracNum = [1, 3][i % 2];
       const usedFracDen = 4;
       const remainL = (tankL * (usedFracDen - usedFracNum)) / usedFracDen;
-      const lPer100 = [8, 10, 12, 15][i % 4];
+      const lPer100 = [8, 10, 12, 15, 16][(i + Math.floor(i / 5)) % 5];
       const rangeKm = (remainL / lPer100) * 100;
       if (!Number.isInteger(rangeKm)) return null;
-      const prompt = `[Rural Patrol Range #${801 + i}] A patrol SUV has a **${tankL}-litre** fuel tank that currently shows **${usedFracDen - usedFracNum}/${usedFracDen} full** (${remainL} litres remaining). If highway patrol averages **${lPer100} litres per 100 km**, how many kilometres can the SUV travel before running empty?`;
+      const place = regionPlaces[(rawIdx + 7) % regionPlaces.length];
+      const prompt = `A ${place} patrol SUV has a **${tankL}-litre** fuel tank that currently shows **${usedFracDen - usedFracNum}/${usedFracDen} full** (${remainL} litres remaining). If highway patrol averages **${lPer100} litres per 100 km**, how many kilometres can the SUV travel before running empty?`;
       return {
         subSkill: 'Fractions, Rates & Fleet Range',
         prompt,
@@ -992,13 +1038,15 @@ export function generateOperationalMathQuestions({
     },
 
     // 9. Suspect Alibi Feasibility Check (APCAT Problem Analysis Core!)
-    (i) => {
+    (rawIdx) => {
+      const i = rawIdx + examSeed;
       const distKm = [60, 75, 90, 105, 120][i % 5];
-      const claimedStart = 18 * 60 + (i % 4) * 30;
+      const claimedStart = 18 * 60 + ((i + Math.floor(i / 5)) % 6) * 20;
       const claimedEnd = claimedStart + 45; // 45 min = 0.75 hr
       const reqSpeed = Math.round(distKm / 0.75);
       const speedLimit = 80;
-      const prompt = `[Alibi Analysis #${901 + i}] A burglary occurred at **${fmt24(claimedEnd)}** in East Sector. The suspect claims they left a restaurant **${distKm} km away** at **${fmt24(claimedStart)}** and drove within the posted **${speedLimit} km/h** highway limit. What average speed would be mathematically required to cover ${distKm} km in 45 minutes, and does it fit the limit?`;
+      const place = regionPlaces[(rawIdx + 8) % regionPlaces.length];
+      const prompt = `A burglary occurred at **${fmt24(claimedEnd)}** in ${place}. The suspect claims they left a restaurant **${distKm} km away** at **${fmt24(claimedStart)}** and drove within the posted **${speedLimit} km/h** highway limit. What average speed would be mathematically required to cover ${distKm} km in 45 minutes, and does it fit the limit?`;
       return {
         subSkill: 'Alibi Feasibility & Speed Analysis',
         prompt,
@@ -1029,12 +1077,14 @@ export function generateOperationalMathQuestions({
     },
 
     // 10. Search Perimeter & Rectangular Crime-Scene Area
-    (i) => {
-      const lengthM = 24 + (i % 12) * 4;
-      const widthM = 14 + (i % 8) * 3;
+    (rawIdx) => {
+      const i = rawIdx + examSeed;
+      const lengthM = 24 + (i % 13) * 4;
+      const widthM = 14 + ((i + Math.floor(i / 13)) % 9) * 3;
       const perimeter = 2 * (lengthM + widthM);
       const rolls = Math.ceil(perimeter / 50);
-      const prompt = `[Scene Containment #${951 + i}] Officers must tape off a rectangular collision scene measuring **${lengthM} metres long by ${widthM} metres wide**. Yellow barrier tape comes in **50-metre rolls** (sold only as whole rolls). What is the exact perimeter, and how many rolls are required to surround the entire scene once?`;
+      const place = regionPlaces[(rawIdx + 9) % regionPlaces.length];
+      const prompt = `In ${place}, officers must tape off a rectangular collision scene measuring **${lengthM} metres long by ${widthM} metres wide**. Yellow barrier tape comes in **50-metre rolls** (sold only as whole rolls). What is the exact perimeter, and how many rolls are required to surround the entire scene once?`;
       return {
         subSkill: 'Geometry & Perimeter Logistics',
         prompt,

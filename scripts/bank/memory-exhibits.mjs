@@ -104,7 +104,7 @@ export function generateRcmpMemoryExhibitsAndQuestions(startOrder, rng, tracker)
   const extraLegacy = [
     {
       sub: 'Memory — Facial Features & Clothing',
-      p: 'From the RCMP Division E Suspect Lineup (Case #E-2026-884), which suspect was recorded at **5\'11" (180 cm)** wearing an **olive utility vest over a grey shirt**?',
+      p: 'From the RCMP Division E Suspect Lineup (file E-2026-884), which suspect was recorded at **5\'11" (180 cm)** wearing an **olive utility vest over a grey shirt**?',
       ans: 'Tariq Haddad',
       wrongs: ['Daniel Mercer', 'Owen Gallagher', 'Marcus Vance'],
       exp: 'Suspect #3, Tariq Haddad, is listed at 5\'11" (180 cm) with a full dark beard and an olive utility vest over a grey shirt.',
@@ -232,59 +232,60 @@ export function generateRcmpMemoryExhibitsAndQuestions(startOrder, rng, tracker)
     const wrongProvs = PROVINCES.filter((p) => p !== prov).slice(0, 3);
     const wrongHwys = HIGHWAYS.filter((h) => h !== hwy).slice(0, 3);
 
+    const fileRef = caseNum.replace('CASE #', 'file ');
     const exQs = [
       {
         sub: 'Memory — Facial Marks & ID',
-        prompt: `[${caseNum}] From the locked BOLO lineup, which suspect had the distinguishing feature **"${suspects[0].markLabel}"**?`,
+        prompt: `From the locked ${div} BOLO lineup (${fileRef}), which suspect had the distinguishing feature **"${suspects[0].markLabel}"**?`,
         ans: suspects[0].name,
         wrongs: [suspects[1].name, suspects[2].name, 'None of the three suspects'],
         exp: `${suspects[0].name} (Suspect #1) was listed with "${suspects[0].markLabel}".`,
       },
       {
         sub: 'Memory — Clothing & Outerwear',
-        prompt: `[${caseNum}] What outerwear was **${suspects[1].name}** (Suspect #2) wearing in the BOLO lineup?`,
+        prompt: `In the ${div} BOLO lineup (${fileRef}), what outerwear was **${suspects[1].name}** (Suspect #2) wearing?`,
         ans: suspects[1].jacketLabel,
         wrongs: [suspects[0].jacketLabel, suspects[2].jacketLabel, 'White high-visibility vest'],
         exp: `${suspects[1].name} wore a ${suspects[1].jacketLabel}.`,
       },
       {
         sub: 'Memory — License Plate Recall',
-        prompt: `[${caseNum}] Recall the exact alphanumeric **license plate number** displayed for the associated vehicle:`,
+        prompt: `For ${div} (${fileRef}), recall the exact alphanumeric **license plate number** displayed for the associated vehicle:`,
         ans: plate,
         wrongs: wrongPlates,
         exp: `The associated ${veh[1]} carried plate **${plate}** (${prov}).`,
       },
       {
         sub: 'Memory — Vehicle Description',
-        prompt: `[${caseNum}] What colour and body type was the associated BOLO vehicle linked to these suspects?`,
+        prompt: `In ${div} (${fileRef}), what colour and body type was the associated BOLO vehicle linked to these suspects?`,
         ans: veh[1],
         wrongs: wrongVehicles,
         exp: `The vehicle strip showed a **${veh[1]}** with plate ${plate}.`,
       },
       {
         sub: 'Memory — Carried Items & Notes',
-        prompt: `[${caseNum}] Which suspect was noted as **"${suspects[2].notes[1]}"**?`,
+        prompt: `In the ${div} BOLO exhibit (${fileRef}), which suspect was noted as **"${suspects[2].notes[1]}"**?`,
         ans: suspects[2].name,
         wrongs: [suspects[0].name, suspects[1].name, 'Both Suspect #1 and Suspect #2'],
         exp: `Suspect #3, ${suspects[2].name}, was documented as "${suspects[2].notes[1]}".`,
       },
       {
         sub: 'Memory — Province & Jurisdiction',
-        prompt: `[${caseNum}] Which Canadian province appeared on the top header of the suspect vehicle’s license plate?`,
+        prompt: `On the suspect vehicle shown in ${div} (${fileRef}), which Canadian province appeared on the top header of the license plate?`,
         ans: prov,
         wrongs: wrongProvs,
         exp: `The license plate header explicitly read CANADA · ${prov}.`,
       },
       {
         sub: 'Memory — Last-Seen Timestamp & Corridor',
-        prompt: `[${caseNum}] Where was the associated vehicle last observed at **${seenHour}:${seenMin} hrs**?`,
+        prompt: `According to the ${div} vehicle strip (${fileRef}), where was the associated vehicle last observed at **${seenHour}:${seenMin} hrs**?`,
         ans: hwy,
         wrongs: wrongHwys,
         exp: `The BOLO reported the vehicle at ${seenHour}:${seenMin} hrs — ${hwy}.`,
       },
       {
         sub: 'Memory — Physical Height Comparison',
-        prompt: `[${caseNum}] What exact height was recorded on the mugshot header for **${suspects[0].name}**?`,
+        prompt: `On the ${div} mugshot header (${fileRef}), what exact height was recorded for **${suspects[0].name}**?`,
         ans: suspects[0].height,
         wrongs: [suspects[1].height, suspects[2].height, '5\'5" (165 cm)'],
         exp: `Suspect #1 (${suspects[0].name}) was listed at **${suspects[0].height}**.`,
@@ -496,16 +497,16 @@ export function generateApcatBookletAndObservation(startOrder, rng, tracker) {
     });
 
     const exQs = [
-      ['Memory — Suspect Alias', `[Booklet #${ex}] What street alias was documented for suspect **${suspectName}**?`, alias, aliases.filter((a) => a !== alias).slice(0, 3)],
-      ['Memory — Suspect Age & Height', `[Booklet #${ex}] Which physical profile matched **${suspectName}** in the confiscated study booklet?`, `Age ${age}, ${height}`, [`Age ${age + 5}, ${height}`, `Age ${age - 3}, 5'6" (168 cm)`, `Age ${age + 2}, 6'4" (193 cm)`]],
-      ['Memory — Distinguishing Mark', `[Booklet #${ex}] What specific distinguishing mark was recorded for **${suspectName}**?`, mark, MARKS.filter((m) => m.label !== mark).slice(0, 3).map((m) => m.label)],
-      ['Memory — Clothing', `[Booklet #${ex}] What outerwear was **${suspectName}** last seen wearing?`, jacket, JACKETS.filter((j) => j[1] !== jacket).slice(0, 3).map((j) => j[1])],
-      ['Memory — Licence Plate A', `[Booklet #${ex}] Recall the exact Alberta licence plate number for **Vehicle A (${vehA})**:`, pA, [pB, `${pA.slice(0, 4)}${4111 + ex * 113}`, `ABZ-${4100 + ex * 113}`]],
-      ['Memory — Vehicle Damage', `[Booklet #${ex}] Which identifying defect or feature marked **Vehicle A (${vehA})**?`, flawA, [flawB, ...vehFlaws.filter((f) => f !== flawA && f !== flawB).slice(0, 2)]],
-      ['Memory — Licence Plate B', `[Booklet #${ex}] What exact licence plate belonged to **Vehicle B (${vehB})**?`, pB, [pA, `${pB.slice(0, 4)}${2215 + ex * 97}`, `CFT-${2200 + ex * 97}`]],
-      ['Memory — Timelines', `[Booklet #${ex}] At what exact time did the forced-entry alarm activate at **${storeAddr}**?`, `${alarmHr}:${alarmMin} hrs`, [`${sightHr}:${sightMin} hrs`, `${alarmHr}:${String((Number(alarmMin) + 8) % 60).padStart(2, '0')} hrs`, `00:${alarmMin} hrs`]],
-      ['Memory — Offence Type', `[Booklet #${ex}] For which primary offence was **${suspectName}** listed on BOLO #${ex}?`, offence, offences.filter((o) => o !== offence).slice(0, 3)],
-      ['Memory — Evidence Form Code', `[Booklet #${ex}] Which mandatory Supervisor Sign-Off form was specified for seized tools/electronics under **${dirCode}**?`, formCode, forms.filter((f) => f !== formCode).slice(0, 3)],
+      ['Memory — Suspect Alias', `In Briefing Booklet #${ex} (${district}), what street alias was documented for suspect **${suspectName}**?`, alias, aliases.filter((a) => a !== alias).slice(0, 3)],
+      ['Memory — Suspect Age & Height', `From Briefing Booklet #${ex} (${district}), which physical profile matched **${suspectName}**?`, `Age ${age}, ${height}`, [`Age ${age + 5}, ${height}`, `Age ${age - 3}, 5'6" (168 cm)`, `Age ${age + 2}, 6'4" (193 cm)`]],
+      ['Memory — Distinguishing Mark', `According to Briefing Booklet #${ex} (${district}), what specific distinguishing mark was recorded for **${suspectName}**?`, mark, MARKS.filter((m) => m.label !== mark).slice(0, 3).map((m) => m.label)],
+      ['Memory — Clothing', `In Briefing Booklet #${ex} (${district}), what outerwear was **${suspectName}** last seen wearing?`, jacket, JACKETS.filter((j) => j[1] !== jacket).slice(0, 3).map((j) => j[1])],
+      ['Memory — Licence Plate A', `From the stolen vehicle watchlist in Briefing Booklet #${ex} (${district}), recall the exact Alberta licence plate number for **Vehicle A (${vehA})**:`, pA, [pB, `${pA.slice(0, 4)}${4111 + ex * 113}`, `ABZ-${4100 + ex * 113}`]],
+      ['Memory — Vehicle Damage', `In Briefing Booklet #${ex} (${district}), which identifying defect or feature marked **Vehicle A (${vehA})**?`, flawA, [flawB, ...vehFlaws.filter((f) => f !== flawA && f !== flawB).slice(0, 2)]],
+      ['Memory — Licence Plate B', `In Briefing Booklet #${ex} (${district}), what exact licence plate belonged to **Vehicle B (${vehB})**?`, pB, [pA, `${pB.slice(0, 4)}${2215 + ex * 97}`, `CFT-${2200 + ex * 97}`]],
+      ['Memory — Timelines', `According to Briefing Booklet #${ex} (${district}), at what exact time did the forced-entry alarm activate at **${storeAddr}**?`, `${alarmHr}:${alarmMin} hrs`, [`${sightHr}:${sightMin} hrs`, `${alarmHr}:${String((Number(alarmMin) + 8) % 60).padStart(2, '0')} hrs`, `00:${alarmMin} hrs`]],
+      ['Memory — Offence Type', `In Briefing Booklet #${ex} (${district}), for which primary offence was **${suspectName}** listed on BOLO #${ex}?`, offence, offences.filter((o) => o !== offence).slice(0, 3)],
+      ['Memory — Evidence Form Code', `In Briefing Booklet #${ex} (${district}), which mandatory Supervisor Sign-Off form was specified for seized tools or electronics under **${dirCode}**?`, formCode, forms.filter((f) => f !== formCode).slice(0, 3)],
     ];
 
     exQs.forEach(([sub, p, ans, wrongs], qIdx) => {
@@ -706,17 +707,18 @@ export function generateEthosStoryboardsAndQuestions(startOrder, rng, tracker) {
       ],
     });
 
+    const venueShort = camName.split('·')[1]?.trim() || camName;
     const exQs = [
-      ['Memory — BOLO Bulletin ID', `[ETHOS Case #${ex}] Which suspect name and age were listed on the pre-video BOLO bulletin?`, `${boloName} (age ${boloAge})`, [`${boloName} (age ${boloAge + 6})`, `${FIRST_NAMES[(ex + 1) % 30]} ${LAST_NAMES[(ex + 4) % 30]} (age ${boloAge})`, `Devon Krell (age 29)`]],
-      ['Memory — Point of Entry', `[ETHOS Case #${ex}] Through which entrance did the suspect enter at ${t1}?`, door, doors.filter((d) => d !== door)],
-      ['Memory — Clothing & Footwear', `[ETHOS Case #${ex}] What combination of outerwear and footwear did the suspect wear on camera?`, `${topWear} and ${shoes}`, outfits.filter((o) => o[0] !== topWear).slice(0, 3).map((o) => `${o[0]} and ${o[1]}`)],
-      ['Memory — Weapon & Dominant Hand', `[ETHOS Case #${ex}] Which object did the suspect display at ${t2}, and in which hand?`, `${tool} in the ${hand}`, [`${tool} in the ${hand === 'LEFT hand' ? 'RIGHT hand' : 'LEFT hand'}`, `${tools[(ex + 1) % tools.length]} in the ${hand}`, `${tools[(ex + 2) % tools.length]} in both hands`]],
-      ['Memory — Cash Amount Stolen', `[ETHOS Case #${ex}] How much cash did Clerk #${clerkNum} place into the suspect’s bag at ${t3}?`, `$${cash} CAD`, [`$${cash + 60} CAD`, `$${cash - 50} CAD`, `$${cash + 120} CAD`]],
-      ['Memory — Container Colour', `[ETHOS Case #${ex}] Into what exact bag or container was the stolen cash placed?`, bag, bags.filter((b) => b !== bag).slice(0, 3)],
-      ['Memory — Identifying Mark', `[ETHOS Case #${ex}] What distinct tattoo became visible when the suspect’s sleeve shifted at ${t3}?`, tattoo, tattoos.filter((t) => t !== tattoo).slice(0, 3)],
-      ['Memory — Escape Compass Vector', `[ETHOS Case #${ex}] In which compass direction did the suspect flee at ${t4}?`, escDir, escapeDirs.filter((d) => d !== escDir)],
-      ['Memory — Vehicle Licence Plate', `[ETHOS Case #${ex}] Recall the exact BC licence plate captured on the waiting escape vehicle:`, plate, [`BC-${310 + ex * 27 + 15}-${plate.slice(-3)}`, `BC-${310 + ex * 27}-XKM`, `BC-742-KMV`]],
-      ['Memory — Vehicle Defect & Entry Side', `[ETHOS Case #${ex}] Which side of the ${veh} did the suspect enter, and what vehicle defect was visible?`, `${seatSide} · ${defect}`, [`${seatSide === 'driver side' ? 'passenger side' : 'driver side'} · ${defect}`, `${seatSide} · ${defects[(ex + 1) % defects.length]}`, `rear tailgate · ${defects[(ex + 2) % defects.length]}`]],
+      ['Memory — BOLO Bulletin ID', `Before the ${venueShort} CCTV feed (Incident ${ex}), which suspect name and age were listed on the BOLO bulletin?`, `${boloName} (age ${boloAge})`, [`${boloName} (age ${boloAge + 6})`, `${FIRST_NAMES[(ex + 1) % 30]} ${LAST_NAMES[(ex + 4) % 30]} (age ${boloAge})`, `Devon Krell (age 29)`]],
+      ['Memory — Point of Entry', `In the ${venueShort} CCTV feed (Incident ${ex}, ${t1}), through which entrance did the suspect enter?`, door, doors.filter((d) => d !== door)],
+      ['Memory — Clothing & Footwear', `In the ${venueShort} CCTV feed (Incident ${ex}), what combination of outerwear and footwear did the suspect wear on camera?`, `${topWear} and ${shoes}`, outfits.filter((o) => o[0] !== topWear).slice(0, 3).map((o) => `${o[0]} and ${o[1]}`)],
+      ['Memory — Weapon & Dominant Hand', `During the ${venueShort} counter confrontation (Incident ${ex}, ${t2}), which object did the suspect display, and in which hand?`, `${tool} in the ${hand}`, [`${tool} in the ${hand === 'LEFT hand' ? 'RIGHT hand' : 'LEFT hand'}`, `${tools[(ex + 1) % tools.length]} in the ${hand}`, `${tools[(ex + 2) % tools.length]} in both hands`]],
+      ['Memory — Cash Amount Stolen', `In the ${venueShort} CCTV feed (Incident ${ex}, ${t3}), how much cash did Clerk #${clerkNum} place into the suspect’s bag?`, `$${cash} CAD`, [`$${cash + 60} CAD`, `$${cash - 50} CAD`, `$${cash + 120} CAD`]],
+      ['Memory — Container Colour', `In the ${venueShort} robbery feed (Incident ${ex}), into what exact bag or container was the stolen cash placed?`, bag, bags.filter((b) => b !== bag).slice(0, 3)],
+      ['Memory — Identifying Mark', `In the ${venueShort} CCTV feed (Incident ${ex}, ${t3}), what distinct tattoo became visible when the suspect’s sleeve shifted?`, tattoo, tattoos.filter((t) => t !== tattoo).slice(0, 3)],
+      ['Memory — Escape Compass Vector', `At the end of the ${venueShort} CCTV feed (Incident ${ex}, ${t4}), in which compass direction did the suspect flee?`, escDir, escapeDirs.filter((d) => d !== escDir)],
+      ['Memory — Vehicle Licence Plate', `From the ${venueShort} escape frame (Incident ${ex}), recall the exact BC licence plate captured on the waiting vehicle:`, plate, [`BC-${310 + ex * 27 + 15}-${plate.slice(-3)}`, `BC-${310 + ex * 27}-XKM`, `BC-742-KMV`]],
+      ['Memory — Vehicle Defect & Entry Side', `In the ${venueShort} escape frame (Incident ${ex}), which side of the ${veh} did the suspect enter, and what vehicle defect was visible?`, `${seatSide} · ${defect}`, [`${seatSide === 'driver side' ? 'passenger side' : 'driver side'} · ${defect}`, `${seatSide} · ${defects[(ex + 1) % defects.length]}`, `rear tailgate · ${defects[(ex + 2) % defects.length]}`]],
     ];
 
     exQs.forEach(([sub, p, ans, wrongs], qIdx) => {
